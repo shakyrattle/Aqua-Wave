@@ -59,13 +59,16 @@ Later versions install from the app itself: Settings > Help & about > Update. It
 - Make playlists, import and export them (`.m3u`, `.m3u8`), and mark favorites
 - Automatic playlists: Recently added, Most played and Favorites
 - Listening stats, song details, and editing of titles, artists and albums
+- Your year in music: your top songs, artists and albums, and your hours month by month
 
 **Lyrics and visualizers**
 
 - Synced lyrics, word by word or line by line (`.ttml`, `.lrc`, `.txt`), with downloads from [LRCLIB](https://lrclib.net)
 - 23 visualizers that move with the music, from a spinning vinyl to a falling-block game
+- Stereoscopic 3D, with the console's 3D slider
 - [Make your own](docs/THEMES.md) visualizer themes, or add ones made by others
 - Light and dark themes with eight accent colors
+- In English, French, Spanish, German, Italian and Japanese ([help with the translations](lang/README.md))
 
 **Connections**
 
@@ -99,6 +102,7 @@ Aqua Wave is written in C with [devkitPro](https://devkitpro.org) (devkitARM, li
 | `make cia` | Builds `aqua-wave.cia`, for the Home Menu (needs `makerom` and `bannertool`) |
 | `make update` | Builds the app and offers it to a 3DS over Wi-Fi, while developing |
 | `make release` | Builds both and gathers the files of a release |
+| `make lang` | Checks the translations against the code |
 | `make test` | Runs the unit tests on the computer (needs the `tests` folder) |
 
 [Building and Testing](docs/BUILDING.md) covers the setup step by step.
@@ -108,6 +112,7 @@ Aqua Wave is written in C with [devkitPro](https://devkitpro.org) (devkitARM, li
 - [Changes](CHANGELOG.md): what is new in each version
 - [Building and Testing](docs/BUILDING.md): setup, building and what to test
 - [Making a visualizer theme](docs/THEMES.md): the guide, with an example
+- [Translations](lang/README.md): correcting one, or adding a language
 - [User Interface and Experience](docs/UI-UX.md): how every screen and control works
 - [Visual Design Guide](docs/DESIGN.md): colors, shapes and motion
 - [Features Checklist](docs/CHECKLIST.md): what is done and what is confirmed

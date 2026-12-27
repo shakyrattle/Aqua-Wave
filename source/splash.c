@@ -6,6 +6,7 @@
 #include "app.h"
 #include "theme.h"
 #include "ui.h"
+#include "lang.h"
 
 #define WAVE_STEP 16.0f
 
@@ -69,11 +70,12 @@ void splash_draw_bottom(const App *app)
     backdrop(app, BOTTOM_W, 150.0f, 9, 3.4f);
     const float w = 180.0f, h = 12.0f, x = (BOTTOM_W - w) * 0.5f, y = 100.0f;
     const Library *lib = &app->library;
-    char text[64] = "Getting ready...";
+    char text[192];
+    snprintf(text, sizeof text, "%s", T("Getting ready..."));
     if (lib->state == LIBRARY_READY)
-        snprintf(text, sizeof text, lib->count == 1 ? "1 song" : "%d songs", lib->count);
+        snprintf(text, sizeof text, TN("%d song", "%d songs", lib->count), lib->count);
     else if (lib->scanning)
-        snprintf(text, sizeof text, "Looking for songs... %d", library_scan_found(lib));
+        snprintf(text, sizeof text, T("Looking for songs... %d"), library_scan_found(lib));
     ui_text_vcenter(text, BOTTOM_W * 0.5f + 1.0f, y - 25.0f, 18.0f, TEXT_BODY, ui_with_alpha(COL_INK_DARK, 0x70),
                     UI_ALIGN_CENTER, 0.0f);
     ui_text_vcenter(text, BOTTOM_W * 0.5f, y - 26.0f, 18.0f, TEXT_BODY, COL_WHITE, UI_ALIGN_CENTER, 0.0f);

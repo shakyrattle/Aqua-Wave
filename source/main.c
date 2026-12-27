@@ -21,7 +21,7 @@
 #define LID_POLL_FRAMES     10
 #define IDLE_SCREEN_OFF_MS  30000   /* Settings > Battery saving > Idle screen off */
 /* Shapes drawn per frame, both screens together: the visualizers draw many small ones. */
-#define VISUALIZER_MAX_OBJECTS (C2D_DEFAULT_MAX_OBJECTS * 2)
+#define VISUALIZER_MAX_OBJECTS (C2D_DEFAULT_MAX_OBJECTS * 3) /* with 3D on, the upper screen counts twice */
 
 /*
  * Lid-closed playback: while music plays the console is kept awake and the
@@ -251,16 +251,16 @@ typedef struct {
     int               height;  /* the screen's width in pixels: 400 (top) or 320 (bottom) */
 } Screen;
 
-static Screen make_screen(gfxScreen_t which, bool smooth)
+static Screen make_screen(gfxScreen_t which, gfx3dSide_t side, bool smooth)
 {
     Screen screen = { NULL, which == GFX_TOP ? 400 : 320 };
     if (smooth) {
         screen.target = C3D_RenderTargetCreate(240 * 2, screen.height * 2, GPU_RB_RGBA8, -1 /* no depth buffer */);
         if (screen.target)
-            C3D_RenderTargetSetOutput(screen.target, which, GFX_LEFT, AA_TRANSFER_FLAGS);
+            C3D_RenderTargetSetOutput(screen.target, which, side, AA_TRANSFER_FLAGS);
     }
     if (!screen.target)
-        screen.target = C2D_CreateScreenTarget(which, GFX_LEFT); /* off, or not enough video memory */
+        screen.target = C2D_CreateScreenTarget(which, side); /* off, or not enough video memory */
     return screen;
 }
 
@@ -279,13 +279,38 @@ static void begin_scene(const Screen *screen, uint32_t clear)
     C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR); /* drawn in order: no depth reads or writes */
 }
 
+/*
+ * Stereoscopic 3D. The right eye's target is only made once the slider goes up
+ * (it takes 1.5 MB of video memory). Returns how far up the slider is, or 0
+ * when the upper screen is to be drawn once.
+ */
+static float update_3d(Screen *right, bool smooth)
+{
+    static bool on, failed;
+    float slider = osGet3DSliderState();
+    if (slider < 0.02f || failed)
+        slider = 0.0f;
+    if (slider > 0.0f && !right->target) {
+        *right = make_screen(GFX_TOP, GFX_RIGHT, smooth);
+        if (!right->target) {
+            failed = true; /* no room for it */
+            slider = 0.0f;
+        }
+    }
+    if (on != (slider > 0.0f)) {
+        on = slider > 0.0f;
+        gfxSet3D(on);
+    }
+    return slider;
+}
+
 int main(int argc, char *argv[])
 {
     const u64 started_ms = osGetTime();
     gfxInitDefault();
     osSetSpeedupEnable(true); /* faster CPU mode on New 3DS models; ignored elsewhere */
 
-    if (!C3D_Init(C3D_DEFAULT_CMDBUF_SIZE)) {
+    if (!C3D_Init(C3D_DEFAULT_CMDBUF_SIZE * 2)) {
         fatal_screen("The graphics system failed to start.");
         gfxExit();
         return 1;
@@ -300,8 +325,10 @@ int main(int argc, char *argv[])
 
     /* Settings aren't read yet: start smooth and switch once they are (below). */
     bool smooth = true;
-    Screen top = make_screen(GFX_TOP, smooth);
-    Screen bottom = make_screen(GFX_BOTTOM, smooth);
+    Screen top = make_screen(GFX_TOP, GFX_LEFT, smooth);
+    Screen bottom = make_screen(GFX_BOTTOM, GFX_LEFT, smooth);
+    Screen right = { NULL, 400 };
+    float slider_drawn = 0.0f;
     App *app = calloc(1, sizeof *app);
 
     if (!top.target || !bottom.target || !app || !ui_init()) {
@@ -361,21 +388,31 @@ int main(int argc, char *argv[])
          * every other frame with Battery saving > 30 frames/sec. A picture still
          * to be made (ui_sprites_waiting) keeps it drawing until it is there.
          */
+        float slider = update_3d(&right, smooth);
         bool skip_frame = app->settings.half_rate && drew_last;
-        if (power.backlight_off || skip_frame || !(app_needs_redraw(app) || ui_sprites_waiting())) {
+        if (power.backlight_off || skip_frame ||
+            !(app_needs_redraw(app) || ui_sprites_waiting() || slider != slider_drawn)) {
             drew_last = false;
             gspWaitForVBlank();
             continue;
         }
         drew_last = true;
+        slider_drawn = slider;
 
         C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
         uint64_t began_ms = osGetTime();
         app->perf_wait = (uint32_t)(began_ms - updated_ms);
         ui_begin_frame();
 
+        ui_set_eye(-slider);
         begin_scene(&top, COL_BG_TOP_LOW);
         screen_draw_top(app);
+        if (slider > 0.0f) {
+            ui_set_eye(slider);
+            begin_scene(&right, COL_BG_TOP_LOW);
+            screen_draw_top(app);
+        }
+        ui_set_eye(0.0f);
         app->perf_top = (uint32_t)(osGetTime() - began_ms);
 
         if (!power.bottom_off) { /* dark: nothing to see */
@@ -393,8 +430,11 @@ int main(int argc, char *argv[])
             smooth = app->settings.smooth;
             C3D_RenderTargetDelete(top.target);
             C3D_RenderTargetDelete(bottom.target);
-            top = make_screen(GFX_TOP, smooth);
-            bottom = make_screen(GFX_BOTTOM, smooth);
+            if (right.target)
+                C3D_RenderTargetDelete(right.target);
+            right.target = NULL; /* made again when it is needed */
+            top = make_screen(GFX_TOP, GFX_LEFT, smooth);
+            bottom = make_screen(GFX_BOTTOM, GFX_LEFT, smooth);
         }
     }
 

@@ -284,7 +284,9 @@ static float vis_lyric(const App *app, float x, float y, float max_w, float max_
 static void draw_vis_lyric(const App *app, float x, float y, float max_w, float max_h, bool centred, float scale,
                            float min_scale, float alpha, uint32_t ink)
 {
+    ui_depth(-2.5f);
     vis_lyric(app, x, y, max_w, max_h, centred, scale, min_scale, alpha, ink, true);
+    ui_pop();
 }
 
 /* How tall the lyric line being sung would be drawn (0 when none is showing). */
@@ -330,6 +332,7 @@ static void draw_nostalgic(const App *app, float alpha)
         float scale = 1.0f + (float)age * 0.24f;
         float fade = (1.0f - k) * (1.0f - k) * alpha;
         float thick = 3.4f - k * 2.0f;
+        ui_depth(4.0f - 7.0f * k); /* they grow as they get older: flying towards you */
         for (int copy = 0; copy < 2; copy++) {
             /* The second copy turns the other way, smaller, in the opposite colour: a kaleidoscope. */
             float turn = copy ? -t->angle * 1.3f : t->angle + (float)age * 0.05f;
@@ -350,6 +353,7 @@ static void draw_nostalgic(const App *app, float alpha)
                 py = y;
             }
         }
+        ui_pop();
     }
 
     /* On the beat: rays out of the middle. */
@@ -385,6 +389,7 @@ static void draw_flow(const App *app, float alpha)
     bool dark = vis_dark(app);
     uint32_t c0 = app_vis_color(app, 0), c1 = app_vis_color(app, 1), c2 = app_vis_color(app, 2);
     float pulse = 1.0f + app->vis_bass * 0.05f;
+    ui_depth(5.0f);
     if (app->blur_shown) {
         /*
          * The first layer is big enough to cover every corner however it turns
@@ -407,16 +412,19 @@ static void draw_flow(const App *app, float alpha)
         glow(200.0f + 120.0f * sinf(t * 0.07f + 4.0f), 120.0f + 80.0f * sinf(t * 0.15f + 1.0f), 210.0f, 190.0f, c1,
              0.7f * alpha);
     }
+    ui_pop();
     ui_rect(0.0f, 0.0f, TOP_W, SCREEN_H, dark ? alpha_f(VIS_BLACK, 0.34f) : alpha_f(COL_WHITE, 0.46f));
     for (int i = 0; i < 24; i++) {
         const VisParticle *p = &app->particles[i];
-        ui_circle(p->x, p->y, 1.0f + p->size * 2.0f, alpha_f(COL_WHITE, (0.12f + 0.3f * p->size) * alpha));
+        ui_circle(p->x + ui_eye() * (5.0f - 7.0f * p->size), p->y, 1.0f + p->size * 2.0f,
+                  alpha_f(COL_WHITE, (0.12f + 0.3f * p->size) * alpha));
     }
 
     /* The cover itself, sharp, on a soft shadow; it breathes a little with the bass. */
     float size = 150.0f * (1.0f + app->vis_bass * 0.025f);
     const float ccx = 99.0f, ccy = 111.0f;
     float x = ccx - size * 0.5f, y = ccy - size * 0.5f;
+    ui_depth(-3.0f);
     glow(ccx + 2.0f, ccy + 8.0f, size * 0.62f, size * 0.62f, rgb(0, 0, 0), (dark ? 0.55f : 0.3f) * alpha);
     if (app->cover_shown) {
         ui_cover_draw(x, y, size);
@@ -425,6 +433,7 @@ static void draw_flow(const App *app, float alpha)
                             alpha_f(c1, alpha));
         ui_icon_note(ccx, ccy, 64.0f, alpha_f(COL_WHITE, 0.6f * alpha));
     }
+    ui_pop();
 
     const PlayerTrack *track = player_current(&app->player);
     if (!track)
@@ -509,7 +518,7 @@ static void draw_aero(const App *app, float alpha)
         for (int i = 54; i < VIS_PARTICLES; i++) {
             const VisParticle *p = &app->particles[i];
             float twinkle = 0.25f + 0.5f * (0.5f + 0.5f * sinf(p->phase * 2.5f));
-            ui_circle(p->x, p->y * 0.55f, 0.6f + p->size * 0.8f, alpha_f(COL_WHITE, twinkle * alpha));
+            ui_circle(p->x + ui_eye() * 6.0f, p->y * 0.55f, 0.6f + p->size * 0.8f, alpha_f(COL_WHITE, twinkle * alpha));
         }
     }
     /* The light: a big glow at the top left, a softer one low on the right. */
@@ -529,7 +538,7 @@ static void draw_aero(const App *app, float alpha)
         const VisParticle *p = &app->particles[i];
         float r = 12.0f + p->size * 30.0f;
         uint32_t c = i % 3 == 0 ? (dark ? rgb(0x70, 0xFF, 0xC0) : rgb(0xE8, 0xFF, 0xF4)) : COL_WHITE;
-        glow(p->x, p->y, r, r, c, (0.18f + 0.22f * (0.5f + 0.5f * sinf(p->phase))) * alpha);
+        glow(p->x + ui_eye() * 4.0f, p->y, r, r, c, (0.18f + 0.22f * (0.5f + 0.5f * sinf(p->phase))) * alpha);
     }
 
     /* Bubbles: each wobbles a little as it rises. */
@@ -537,10 +546,12 @@ static void draw_aero(const App *app, float alpha)
         const VisParticle *p = &app->particles[i];
         float d = (16.0f + p->size * 42.0f) * (1.0f + b * 0.1f);
         float wob = 0.05f * sinf(p->phase * 2.0f);
+        ui_depth(3.0f - 7.0f * p->size); /* the big ones are near */
         if (!dark)
             glow(p->x + 2.0f, p->y + 3.0f, d * 0.55f, d * 0.55f, rgb(0x00, 0x30, 0x70), 0.1f * alpha);
         ui_sprite(UI_SPRITE_BUBBLE, p->x, p->y, d * (1.0f + wob), d * (1.0f - wob), wob * 0.6f,
                   alpha_f(COL_WHITE, (dark ? 0.85f : 1.0f) * alpha), 0.0f);
+        ui_pop();
     }
     /* Pops: a ring that widens and fades, droplets flying out. */
     for (int i = 18; i < 30; i++) {
@@ -618,11 +629,12 @@ static void draw_spectrum(const App *app, float alpha)
         float w = 220.0f + p->size * 220.0f, h = 110.0f + p->size * 90.0f;
         float y = (i % 3 == 0 ? 140.0f : 190.0f) + p->size * 50.0f + sinf(p->phase * 0.3f) * 8.0f;
         float a = ((i % 3 == 0 ? 0.12f : 0.2f) + app->vis_bass * 0.08f) * (dark ? 1.0f : 0.6f);
-        ui_smoke_draw(p->x, y, w, h, p->phase * 0.05f + (float)i, alpha_f(smoke, a * alpha));
+        ui_smoke_draw(p->x + ui_eye() * 4.0f, y, w, h, p->phase * 0.05f + (float)i, alpha_f(smoke, a * alpha));
     }
     /* Dust: far specks, nearer ones, and big blurred ones close to the eye. */
     for (int i = 0; i < 64; i++) {
         const VisParticle *p = &app->particles[i];
+        ui_depth(p->size < 0.55f ? 5.0f : (p->size < 0.88f ? 2.5f : -4.0f));
         if (p->size < 0.55f) {
             ui_circle(p->x, p->y, 0.7f + p->size, alpha_f(speck, 0.35f * alpha));
         } else if (p->size < 0.88f) {
@@ -631,6 +643,7 @@ static void draw_spectrum(const App *app, float alpha)
             float r = 5.0f + (p->size - 0.88f) * 50.0f;
             glow(p->x, p->y, r, r, speck, 0.35f * alpha);
         }
+        ui_pop();
     }
 
     /* The bars: smoothed over time in app.c (vis_bars), each lifted a little by its neighbours. */
@@ -663,7 +676,9 @@ static void draw_spectrum(const App *app, float alpha)
     const float cover = 60.0f, cy = 162.0f;
     float x = left;
     if (app->cover_shown) {
+        ui_depth(-1.5f);
         ui_cover_draw(left, cy, cover);
+        ui_pop();
         x += cover + 10.0f;
     }
     char title[PLAYER_TITLE_MAX], artist[160];
@@ -690,9 +705,11 @@ static void draw_title_block(const App *app, float x, float bottom, float max_w,
         return;
     TextFit title = fit_text(track->title, 0.95f, 0.55f, max_w, 2);
     TextFit artist = fit_text(artist_of(track), 0.6f, 0.42f, max_w, 1);
+    ui_depth(-1.5f);
     draw_fit(artist_of(track), &artist, x, bottom - artist.height, max_w, UI_ALIGN_LEFT, alpha_f(ink, 0.85f * alpha));
     draw_fit(track->title, &title, x, bottom - artist.height - title.height + 2.0f, max_w, UI_ALIGN_LEFT,
              alpha_f(ink, alpha));
+    ui_pop();
 }
 
 /*
@@ -715,7 +732,7 @@ static void draw_aurora(const App *app, float alpha)
         for (int i = 0; i < 48; i++) {
             const VisParticle *p = &app->particles[i];
             float twinkle = 0.25f + 0.55f * (0.5f + 0.5f * sinf(p->phase * 2.0f));
-            ui_circle(p->x, p->y * 0.75f, 0.6f + p->size * 0.9f, alpha_f(COL_WHITE, twinkle * alpha));
+            ui_circle(p->x + ui_eye() * 6.0f, p->y * 0.75f, 0.6f + p->size * 0.9f, alpha_f(COL_WHITE, twinkle * alpha));
         }
     } else {
         ui_rect_vgrad(0.0f, 0.0f, TOP_W, SCREEN_H, rgb(0xF4, 0xFA, 0xFF), rgb(0xBC, 0xDD, 0xF6));
@@ -729,15 +746,17 @@ static void draw_aurora(const App *app, float alpha)
         float px = 0.0f, py = 0.0f;
         for (int i = 0; i <= columns; i++) {
             float x = (float)i * cw;
-            float base = 96.0f + (float)k * 22.0f + 22.0f * sinf(x * 0.012f + t * 0.5f + (float)k * 2.1f) +
-                         10.0f * sinf(x * 0.033f - t * 0.8f + (float)k);
+            /* In 3D the waves are moved, not the curtain, which would leave the screen's edge bare. */
+            float wx = x - ui_eye() * (5.0f - 2.0f * (float)k);
+            float base = 96.0f + (float)k * 22.0f + 22.0f * sinf(wx * 0.012f + t * 0.5f + (float)k * 2.1f) +
+                         10.0f * sinf(wx * 0.033f - t * 0.8f + (float)k);
             /* The bands, read smoothly across the columns (each ribbon from a different part). */
             float pos = (float)i * (float)(SPECTRUM_BANDS - 1) / (float)columns;
             int b0 = (int)pos;
             float f = pos - (float)b0;
             float v = sp->bands[(b0 + k * 7) % SPECTRUM_BANDS] * (1.0f - f) +
                       sp->bands[(b0 + 1 + k * 7) % SPECTRUM_BANDS] * f;
-            float h = 34.0f + v * 70.0f + 14.0f * sinf(x * 0.05f + t * 1.3f + (float)k);
+            float h = 34.0f + v * 70.0f + 14.0f * sinf(wx * 0.05f + t * 1.3f + (float)k);
             if (i < columns) {
                 ui_rect_vgrad(x, base - h, cw, h, alpha_f(color, 0.0f),
                               alpha_f(color, strength * (0.6f + 0.4f * v) * alpha));
@@ -785,7 +804,7 @@ static void draw_disc(const App *app, float alpha)
         for (int i = 0; i < 48; i++) {
             const VisParticle *p = &app->particles[i];
             float twinkle = 0.3f + 0.5f * (0.5f + 0.5f * sinf(p->phase * 2.5f));
-            ui_circle(p->x, p->y * 0.6f, 0.6f + p->size * 0.8f, alpha_f(COL_WHITE, twinkle * alpha));
+            ui_circle(p->x + ui_eye() * 6.0f, p->y * 0.6f, 0.6f + p->size * 0.8f, alpha_f(COL_WHITE, twinkle * alpha));
         }
     }
 
@@ -794,7 +813,7 @@ static void draw_disc(const App *app, float alpha)
     uint32_t grid = dark ? rgb(0x30, 0xE8, 0xFF) : rgb(0x70, 0x86, 0xA8);
     ui_rect(0.0f, hy, TOP_W, 1.5f, alpha_f(dark ? rgb(0xFF, 0x4C, 0xD8) : COL_WHITE, 0.8f * alpha));
     for (int i = -8; i <= 8; i++)
-        ui_line(vx + (float)i * 6.0f, hy, vx + (float)i * 70.0f, 240.0f, 1.0f, alpha_f(grid, 0.45f * alpha));
+        ui_line(vx + (float)i * 6.0f + ui_eye() * 6.0f, hy, vx + (float)i * 70.0f, 240.0f, 1.0f, alpha_f(grid, 0.45f * alpha));
     float travel = app->vis_travel - floorf(app->vis_travel);
     for (int i = 0; i < 7; i++) {
         float z = ((float)i + travel) / 7.0f;
@@ -805,6 +824,7 @@ static void draw_disc(const App *app, float alpha)
     /* The disc: silver, a rainbow sheen that shifts as it spins, rings, and a label in the cover's colours. */
     const float cx = 236.0f, cy = 96.0f, r = 80.0f * (1.0f + app->vis_bass * 0.02f);
     float spin = t * 1.2f + app->vis_travel * 2.0f;
+    ui_depth(-0.5f);
     glow(cx + 3.0f, cy + 8.0f, r * 1.1f, r * 1.1f, rgb(0, 0, 0), 0.3f * alpha);
     ui_circle(cx, cy, r, alpha_f(dark ? rgb(0x9C, 0xA8, 0xC0) : rgb(0xD8, 0xDE, 0xE8), alpha));
     const int sectors = 36;
@@ -838,6 +858,8 @@ static void draw_disc(const App *app, float alpha)
 
     /* The clear case in front, holding the cover. */
     const float bx = 40.0f, by = 26.0f, bs = 132.0f;
+    ui_pop();
+    ui_depth(-3.0f);
     ui_round_rect(bx + 3.0f, by + 6.0f, bs + 10.0f, bs + 6.0f, 6.0f, alpha_f(rgb(0, 0, 0), 0.25f * alpha));
     ui_round_rect(bx, by, bs + 10.0f, bs + 6.0f, 6.0f, alpha_f(dark ? rgb(0x30, 0x40, 0x70) : COL_WHITE, 0.55f * alpha));
     if (app->cover_shown) {
@@ -850,13 +872,15 @@ static void draw_disc(const App *app, float alpha)
     ui_triangle(bx, by, bx + bs * 0.9f, by, bx, by + bs * 0.75f, alpha_f(COL_WHITE, 0.14f * alpha));
     ui_line(bx, by, bx + bs + 10.0f, by, 1.2f, alpha_f(COL_WHITE, 0.8f * alpha));
 
+    ui_pop();
+
     /* A few glints around the rim on the beat. */
     for (int i = 72; i < VIS_PARTICLES; i++) {
         const VisParticle *p = &app->particles[i];
         if (p->life <= 0.0f)
             continue;
         float a = p->x * 0.0157f;
-        flare(cx + cosf(a) * r * 0.92f, cy + sinf(a) * r * 0.92f, 5.0f + 9.0f * p->life, COL_WHITE, p->life * alpha);
+        flare(cx + cosf(a) * r * 0.92f - ui_eye(), cy + sinf(a) * r * 0.92f, 5.0f + 9.0f * p->life, COL_WHITE, p->life * alpha);
     }
     (void)sp;
     uint32_t ink = dark ? COL_WHITE : rgb(0x14, 0x22, 0x3C);
@@ -950,6 +974,7 @@ static void draw_wii(const App *app, float alpha)
         float x = x0 + (float)(i % TILE_COLS) * (TILE_W + TILE_GAP);
         float y = y0 + (float)(i / TILE_COLS) * (TILE_H + TILE_GAP);
         bool lit = i == app->vis_tile;
+        ui_depth(lit ? -2.5f * app->vis_tile_glow : 1.0f);
         if (lit) {
             float g = app->vis_tile_glow;
             glow(x + TILE_W * 0.5f, y + TILE_H * 0.5f, TILE_W * 0.8f, TILE_H * 0.9f, blue, (0.25f + 0.35f * g) * alpha);
@@ -970,6 +995,7 @@ static void draw_wii(const App *app, float alpha)
         }
         ui_round_rect_vgrad(x + 2.0f, y + 2.0f, TILE_W - 4.0f, TILE_H * 0.42f, 8.0f,
                             alpha_f(COL_WHITE, (dark ? 0.12f : 0.55f) * alpha), alpha_f(COL_WHITE, 0.0f));
+        ui_pop();
     }
 
     const PlayerTrack *track = player_current(&app->player);
@@ -1069,12 +1095,12 @@ static void draw_vapor(const App *app, float alpha)
         for (int i = 0; i < 48; i++) {
             const VisParticle *p = &app->particles[i];
             float twinkle = 0.25f + 0.55f * (0.5f + 0.5f * sinf(p->phase * 2.0f));
-            ui_circle(p->x, p->y * 0.42f, 0.6f + p->size * 0.8f, alpha_f(COL_WHITE, twinkle * alpha));
+            ui_circle(p->x + ui_eye() * 6.0f, p->y * 0.42f, 0.6f + p->size * 0.8f, alpha_f(COL_WHITE, twinkle * alpha));
         }
     }
 
     /* The sun, cut by stripes that drift down, swelling a little with the bass. */
-    const float scx = 200.0f, scy = 122.0f;
+    const float scx = 200.0f + ui_eye() * 6.0f, scy = 122.0f;
     float r = 62.0f * (1.0f + app->vis_bass * 0.05f);
     uint32_t sun_top = dark ? rgb(0xFF, 0xE4, 0x5C) : rgb(0xFF, 0xF2, 0x9A);
     uint32_t sun_low = dark ? rgb(0xFF, 0x2E, 0x8E) : rgb(0xFF, 0x82, 0xB8);
@@ -1101,6 +1127,7 @@ static void draw_vapor(const App *app, float alpha)
     static const float right_peaks[][2] = { { 250, 150 }, { 276, 120 }, { 304, 134 }, { 336, 96 }, { 372, 124 }, { 410, 150 } };
     uint32_t rock = dark ? rgb(0x26, 0x06, 0x46) : rgb(0xA4, 0x8A, 0xE0);
     uint32_t neon = dark ? rgb(0x40, 0xF0, 0xFF) : rgb(0xFF, 0xFF, 0xFF);
+    ui_depth(4.0f);
     for (int side = 0; side < 2; side++) {
         const float(*pk)[2] = side ? right_peaks : left_peaks;
         for (int i = 0; i + 1 < 6; i++) {
@@ -1112,13 +1139,14 @@ static void draw_vapor(const App *app, float alpha)
                         alpha_f(neon, 0.35f * alpha));
         }
     }
+    ui_pop();
 
     /* The floor and its grid, rippling with the music. */
     ui_rect_vgrad(0.0f, hy, TOP_W, SCREEN_H - hy, dark ? rgb(0x1E, 0x03, 0x36) : rgb(0xEA, 0xDC, 0xFF),
                   dark ? rgb(0x05, 0x00, 0x10) : rgb(0xCC, 0xB6, 0xF6));
     uint32_t grid = dark ? rgb(0xFF, 0x3C, 0xC8) : rgb(0xD8, 0x3C, 0xB0);
     for (int i = -10; i <= 10; i++)
-        ui_line(200.0f + (float)i * 8.0f, hy, 200.0f + (float)i * 64.0f, 240.0f, 1.0f, alpha_f(grid, 0.55f * alpha));
+        ui_line(200.0f + (float)i * 8.0f + ui_eye() * 6.0f, hy, 200.0f + (float)i * 64.0f, 240.0f, 1.0f, alpha_f(grid, 0.55f * alpha));
     float travel = app->vis_travel - floorf(app->vis_travel);
     for (int i = 0; i < 8; i++) {
         float z = ((float)i + travel) / 8.0f;
@@ -1137,14 +1165,17 @@ static void draw_vapor(const App *app, float alpha)
 
     float sway = sinf(t * 0.8f) * 0.08f + app->vis_bass * 0.12f;
     uint32_t tree = dark ? rgb(0x08, 0x00, 0x16) : rgb(0x6C, 0x40, 0x9C);
+    ui_depth(1.0f);
     palm(34.0f, 172.0f, 92.0f, 0.25f, sway, alpha_f(tree, alpha));
     palm(372.0f, 176.0f, 80.0f, -0.3f, -sway, alpha_f(tree, alpha));
+    ui_pop();
 
     /* The title in chrome, with cyan and pink fringes. */
     const PlayerTrack *track = player_current(&app->player);
     uint32_t ink = dark ? COL_WHITE : rgb(0x3A, 0x14, 0x56);
     if (track) {
         TextFit tf = fit_text(track->title, 0.9f, 0.5f, 340.0f, 1);
+        ui_depth(-2.0f);
         ui_text(track->title, 198.5f, 24.0f, tf.scale, alpha_f(rgb(0x30, 0xF0, 0xFF), 0.7f * alpha), UI_ALIGN_CENTER,
                 340.0f);
         ui_text(track->title, 201.5f, 24.0f, tf.scale, alpha_f(rgb(0xFF, 0x40, 0xC0), 0.7f * alpha), UI_ALIGN_CENTER,
@@ -1152,6 +1183,7 @@ static void draw_vapor(const App *app, float alpha)
         ui_text(track->title, 200.0f, 24.0f, tf.scale, alpha_f(ink, alpha), UI_ALIGN_CENTER, 340.0f);
         fitted(artist_of(track), 200.0f, 24.0f + tf.height, 0.5f, 0.4f, 300.0f, 1, UI_ALIGN_CENTER,
                alpha_f(ink, 0.85f * alpha));
+        ui_pop();
     }
     draw_vis_lyric(app, 200.0f, 192.0f, 300.0f, 44.0f, true, 0.56f, 0.4f, alpha, dark ? COL_WHITE : rgb(0x3A, 0x14, 0x56));
 }
@@ -1412,6 +1444,7 @@ static void draw_3ds(const App *app, float alpha)
     for (int i = 0; i < 40; i++) {
         const VisParticle *p = &app->particles[i];
         float s = 5.0f + p->size * 20.0f;
+        ui_depth(5.0f - 6.0f * p->size);
         float a = (0.18f + 0.3f * p->size) * (0.6f + 0.4f * sinf(p->phase));
         uint32_t c = i % 3 == 0 ? c2 : (i % 3 == 1 ? c1 : tile);
         if (!dark)
@@ -1419,6 +1452,7 @@ static void draw_3ds(const App *app, float alpha)
         ui_round_rect(p->x - s * 0.5f, p->y - s * 0.5f, s, s, s * 0.22f, alpha_f(c, a * alpha));
         if (p->size > 0.7f)
             round_outline(p->x - s * 0.5f, p->y - s * 0.5f, s, s, s * 0.22f, 1.0f, alpha_f(COL_WHITE, a * alpha));
+        ui_pop();
     }
 
     /* A light behind the case, and the case turning slowly (a touch faster when loud). */
@@ -1426,8 +1460,11 @@ static void draw_3ds(const App *app, float alpha)
     float beat = sp->beat;
     glow(cx, cy, 150.0f + beat * 18.0f, 110.0f + beat * 12.0f, dark ? theme_mix(c0, COL_WHITE, 0.3f) : COL_WHITE,
          (dark ? 0.35f + 0.25f * beat : 0.7f + 0.2f * beat) * alpha);
-    float angle = t * 0.22f + app->vis_travel * 0.5f;
+    /* In 3D each eye sees the case from its own side: it is really solid. */
+    float angle = t * 0.22f + app->vis_travel * 0.5f + ui_eye() * 0.05f;
+    ui_depth(-1.5f);
     draw_turning_case(app, cx, cy - beat * 3.0f, angle, 1.0f + app->vis_bass * 0.06f + beat * 0.025f, dark, alpha);
+    ui_pop();
 
     /* The song on a soft bar along the bottom; the lyric line over the case. */
     uint32_t ink = dark ? COL_WHITE : rgb(0x1C, 0x24, 0x30);
@@ -1519,7 +1556,7 @@ static void draw_vinyl(const App *app, float alpha)
     /* Motes of dust drifting in the light. */
     for (int i = 0; i < 18; i++) {
         const VisParticle *p = &app->particles[i];
-        ui_circle(p->x, p->y, 0.8f + p->size * 1.4f,
+        ui_circle(p->x - ui_eye() * (1.0f + 4.0f * p->size), p->y, 0.8f + p->size * 1.4f,
                   alpha_f(dark ? rgb(0xFF, 0xD8, 0xA0) : COL_WHITE, (0.1f + 0.3f * p->size) * alpha));
     }
 
@@ -1542,6 +1579,7 @@ static void draw_vinyl(const App *app, float alpha)
     float ax = (nx - pivot_x) / arm, ay = (ny - pivot_y) / arm;
     uint32_t arm_col = dark ? rgb(0xB0, 0xB4, 0xBC) : rgb(0xE8, 0xEA, 0xEE);
     ui_line(pivot_x + 3.0f, pivot_y + 5.0f, nx + 3.0f, ny + 5.0f, 5.0f, alpha_f(rgb(0, 0, 0), 0.3f * alpha));
+    ui_depth(-2.5f); /* the arm is over the record, its shadow on it */
     ui_circle(pivot_x, pivot_y, 20.0f, alpha_f(dark ? rgb(0x3A, 0x3C, 0x42) : rgb(0x9A, 0x9E, 0xA8), alpha));
     ui_circle(pivot_x, pivot_y, 13.0f, alpha_f(steel, alpha));
     ui_line(pivot_x - ax * 26.0f, pivot_y - ay * 26.0f, pivot_x, pivot_y, 9.0f, alpha_f(rgb(0x40, 0x42, 0x48), alpha));
@@ -1552,6 +1590,7 @@ static void draw_vinyl(const App *app, float alpha)
     quad(nx - ax * 18.0f - hx, ny - ay * 18.0f - hy, nx - ax * 18.0f + hx, ny - ay * 18.0f + hy, nx + hx * 0.7f,
          ny + hy * 0.7f, nx - hx * 0.7f, ny - hy * 0.7f, alpha_f(rgb(0x2A, 0x2C, 0x30), alpha));
     ui_circle(pivot_x, pivot_y, 4.0f, alpha_f(rgb(0x30, 0x32, 0x38), alpha));
+    ui_pop();
 
     /* The song, at the right; 33 1/3 lit while it turns. */
     const PlayerTrack *track = player_current(&app->player);
@@ -1719,8 +1758,9 @@ static void draw_movie(const App *app, float alpha)
     /* The ghosts: the line being sung, or the title. */
     const char *ghost = singing ? text : (track ? track->title : "");
     uint32_t ghost_ink = alpha_f(dark ? COL_WHITE : VIS_BLACK, (dark ? 0.09f : 0.06f) * alpha);
-    movie_ghost(ghost, 6.0f, 2.6f, -22.0f, t, ghost_ink);
-    movie_ghost(ghost, 128.0f, 3.2f, 14.0f, t + 7.0f, ghost_ink);
+    /* (Their place is given for each eye here: moved as a whole they would leave the edge bare.) */
+    movie_ghost(ghost, 6.0f, 2.6f, -22.0f, t - ui_eye() * 6.0f / 22.0f, ghost_ink);
+    movie_ghost(ghost, 128.0f, 3.2f, 14.0f, t + 7.0f + ui_eye() * 5.0f / 14.0f, ghost_ink);
 
     /* The picture: where it sits changes from slide to slide; it zooms and pans slowly. */
     float shown = movie_cover_amount(app, singing);
@@ -1742,6 +1782,7 @@ static void draw_movie(const App *app, float alpha)
         case 2: x += (1.0f - ease) * 300.0f; break;                                /* slide in from the right */
         default: break;                                                            /* flash (below) */
         }
+        ui_depth(1.5f);
         glow(x + 4.0f, y + 6.0f, size * 0.7f, size * 0.7f, rgb(0, 0, 0), (dark ? 0.6f : 0.3f) * a);
         if (app->cover_shown) {
             ui_cover_draw_rotated(x, y, size, angle, alpha_f(COL_WHITE, a), 0.0f);
@@ -1752,6 +1793,7 @@ static void draw_movie(const App *app, float alpha)
         /* A frame round the picture: the "border" effect. */
         round_outline(x - size * 0.5f - 3.0f, y - size * 0.5f - 3.0f, size + 6.0f, size + 6.0f, 2.0f, 3.0f,
                       alpha_f(dark ? COL_WHITE : rgb(0x20, 0x20, 0x20), 0.85f * a));
+        ui_pop();
         if (slide % 4 == 3 && in < 1.0f)
             ui_rect(0.0f, 0.0f, TOP_W, SCREEN_H, alpha_f(COL_WHITE, (1.0f - in) * shown * alpha));
     }
@@ -1786,6 +1828,7 @@ static void draw_movie(const App *app, float alpha)
         for (int r = 0; r < count; r++) {
             float cy = area_y + area_h * 0.5f + ((float)r - (float)(count - 1) * 0.5f) * row_h;
             float s = scale * grow;
+            ui_depth(-3.0f);
             /* The echo: a copy that swells and fades as the line comes in. */
             if (echo < 1.0f) {
                 float es = scale * (1.0f + 0.35f * echo);
@@ -1794,6 +1837,7 @@ static void draw_movie(const App *app, float alpha)
             }
             outlined(rows[r], 200.0f, cy - ui_line_height(s) * 0.5f, s, alpha_f(fill, pop * alpha),
                      alpha_f(edge, pop * alpha), UI_ALIGN_CENTER, 396.0f, 1, 1.4f + scale);
+            ui_pop();
         }
     } else if (title_card) {
         /* The title card. */
@@ -2163,7 +2207,7 @@ static void draw_galaxy(const App *app, float alpha)
                                        UI_RGBA(0xE0, 0x70, 0xD0, 0xFF) };
     for (int k = 0; k < 3; k++) {
         float nx = 200.0f + 140.0f * cosf(t * 0.02f + (float)k * 2.1f), ny = 120.0f + 60.0f * sinf(t * 0.025f + (float)k * 2.1f);
-        ui_smoke_draw(nx, ny, 320.0f, 210.0f, t * 0.01f + (float)k, alpha_f(k_neb[k], (dark ? 0.2f : 0.28f) * alpha));
+        ui_smoke_draw(nx + ui_eye() * 6.0f, ny, 320.0f, 210.0f, t * 0.01f + (float)k, alpha_f(k_neb[k], (dark ? 0.2f : 0.28f) * alpha));
     }
 
     /* The Milky Way: a band of soft light across the sky, with darker lanes of dust along it. */
@@ -2186,11 +2230,13 @@ static void draw_galaxy(const App *app, float alpha)
         float k = (float)((i * 37) % 100) / 100.0f;
         uint32_t c = dark ? star_colour(k) : rgb(0x5A, 0x46, 0xB0);
         float s = p->size;
+        ui_depth(6.0f - 4.0f * s); /* the bright ones are nearer */
         if (s > 0.8f)
             ui_sprite(UI_SPRITE_GLOW, p->x, p->y, 10.0f * s, 10.0f * s, 0.0f, alpha_f(c, 0.35f * tw * alpha), 1.0f);
         ui_circle(p->x, p->y, 0.45f + s * s * 0.9f, alpha_f(c, (0.35f + 0.65f * s) * tw * alpha));
         if (s > 0.94f && dark)
             ui_sprite(UI_SPRITE_FLARE, p->x, p->y, 16.0f, 16.0f, 0.0f, alpha_f(c, 0.7f * tw * alpha), 1.0f);
+        ui_pop();
     }
     for (int i = 56; i < 64; i++) {
         const VisParticle *p = &app->particles[i];
@@ -2206,6 +2252,7 @@ static void draw_galaxy(const App *app, float alpha)
 
     /* Hot spots on the far side of the disc go behind the hole; the near ones pass in front of it. */
     const float w = 4.0f * HOLE_UNIT, h = 2.0f * HOLE_UNIT;
+    ui_depth(-1.0f);
     for (int pass = 0; pass < 2; pass++) {
         if (pass == 1)
             ui_sprite(UI_SPRITE_HOLE, HOLE_X, HOLE_Y, w, h, 0.0f, alpha_f(COL_WHITE, alpha), 0.0f);
@@ -2219,9 +2266,11 @@ static void draw_galaxy(const App *app, float alpha)
             float bright = clampf01((0.5f + 0.5f * heat) * (1.0f - 0.5f * ca)) * (0.6f + 0.4f * sinf(p->phase * 2.0f));
             float s = 3.0f + 5.0f * p->size;
             uint32_t c = theme_mix(rgb(0xA0, 0x70, 0xFF), rgb(0xEC, 0xF0, 0xFF), heat);
-            ui_sprite(UI_SPRITE_GLOW, x, y, s * 2.4f, s * 0.9f, 0.0f, alpha_f(c, bright * alpha), 1.0f);
+            /* The near side of the disc is in front of the hole in 3D too. */
+            ui_sprite(UI_SPRITE_GLOW, x - ui_eye() * 1.5f * sa, y, s * 2.4f, s * 0.9f, 0.0f, alpha_f(c, bright * alpha), 1.0f);
         }
     }
+    ui_pop();
 
     uint32_t ink = dark ? COL_WHITE : rgb(0x26, 0x10, 0x5A);
     draw_vis_lyric(app, 200.0f, 26.0f, 370.0f, 34.0f, true, 0.54f, 0.4f, alpha, ink);
@@ -2238,12 +2287,14 @@ static void draw_simple(const App *app, float alpha)
 {
     ui_rect(0.0f, 0.0f, TOP_W, SCREEN_H, alpha_f(rgb(0, 0, 0), alpha));
     const float size = 160.0f, x = 24.0f, y = 52.0f, ccy = y + size * 0.5f;
+    ui_depth(-1.5f);
     if (app->cover_shown) {
         ui_cover_draw(x, y, size);
     } else {
         ui_round_rect(x, y, size, size, 10.0f, alpha_f(rgb(0x26, 0x26, 0x26), alpha));
         ui_icon_note(x + size * 0.5f, ccy, 64.0f, alpha_f(rgb(0x80, 0x80, 0x80), alpha));
     }
+    ui_pop();
     const PlayerTrack *track = player_current(&app->player);
     if (!track)
         return;
@@ -2877,6 +2928,7 @@ static void draw_cat(const App *app, float alpha)
     uint32_t gold = dark ? rgb(0xE8, 0xB4, 0x84) : rgb(0xF4, 0xC0, 0x92);
     uint32_t pink = dark ? rgb(0xD8, 0x78, 0x8C) : rgb(0xF7, 0xA8, 0x9E);
     float bob = 1.0f + app->vis_bass * 0.14f;
+    ui_depth(4.0f);
     for (int row = -1; row < 7; row++) {
         for (int col = -1; col < 8; col++) {
             int wc = col + first_col, wr = row + first_row; /* the motif's own place in the pattern */
@@ -2898,6 +2950,7 @@ static void draw_cat(const App *app, float alpha)
                 ui_sprite(UI_SPRITE_HEART, x, y, 18.0f * bob, 18.0f * bob, turn * 0.4f, alpha_f(pink, (dark ? 0.55f : 0.5f) * a_m), 1.0f);
         }
     }
+    ui_pop();
     /* Sparkles that pop up on beats. */
     for (int i = 0; i < 10; i++) {
         const VisParticle *p = &app->particles[i];
@@ -2915,12 +2968,13 @@ static void draw_cat(const App *app, float alpha)
     cat_wave_fill(216.0f, 5.0f, 240.0f, -wt * 0.8f, alpha_f(dark ? rgb(0x45, 0x3A, 0x5A) : rgb(0xF7, 0xD0, 0xBE), alpha));
     float lift = app->vis_bass * 3.0f + app->spectrum.beat * 2.0f;
     float bottom = 238.0f + 1.5f * sinf(t * 1.2f) - lift;
-    ui_sprite(UI_SPRITE_CAT, cat_x, bottom - cat_w * 0.25f, cat_w, cat_w, 0.0f, alpha_f(COL_WHITE, alpha), 0.0f);
+    ui_sprite(UI_SPRITE_CAT, cat_x - ui_eye() * 2.0f, bottom - cat_w * 0.25f, cat_w, cat_w, 0.0f, alpha_f(COL_WHITE, alpha), 0.0f);
 
     /* The cover in its rounded frame, on a soft shadow; it breathes a little with the bass. */
     float size = 132.0f * (1.0f + app->vis_bass * 0.02f);
     const float ccx = 92.0f;
     float x = ccx - size * 0.5f, y = ccy - size * 0.5f;
+    ui_depth(-2.0f);
     glow(ccx + 2.0f, ccy + 6.0f, size * 0.62f, size * 0.62f, dark ? rgb(0, 0, 0) : rgb(0xD0, 0x90, 0x70),
          (dark ? 0.5f : 0.3f) * alpha);
     ui_round_rect(x - 4.0f, y - 4.0f, size + 8.0f, size + 8.0f, 18.0f,
@@ -2932,6 +2986,7 @@ static void draw_cat(const App *app, float alpha)
                             alpha_f(dark ? rgb(0x5A, 0x4C, 0x80) : rgb(0xF9, 0xDC, 0xCC), alpha));
         ui_sprite(UI_SPRITE_PAW, ccx, ccy, 64.0f, 64.0f, 0.0f, alpha_f(COL_WHITE, 0.8f * alpha), 1.0f);
     }
+    ui_pop();
 
     if (!track)
         return;
@@ -3516,13 +3571,14 @@ static void draw_rain(const App *app, float alpha)
     ui_view_begin(200.0f - 200.0f * RAIN_CAMERA_ZOOM + cam_x, 120.0f - 120.0f * RAIN_CAMERA_ZOOM + cam_y,
                   RAIN_CAMERA_ZOOM);
     RainView v = { 0.0f, 0.0f, 1.0f };
-    rain_scene(app, &v, -cam_x * 1.8f, -cam_y * 1.8f, false);
+    /* In 3D the view outside is far away, the rain before it, the drops on the glass and the photo in the room. */
+    rain_scene(app, &v, -cam_x * 1.8f + ui_eye() * 6.0f, -cam_y * 1.8f, false);
     rain_window(app, &v);
 
     /* The cover as a photo standing on the sill, leaning a little; dimmer at night. */
     uint32_t paper = dark ? rgb(0x7A, 0x84, 0xA4) : COL_WHITE;
     const float pw = 56.0f, ph = pw * 124.0f / 104.0f, angle = -0.06f;
-    float pcx = 346.0f, pcy = 214.0f - ph * 0.5f;
+    float pcx = 346.0f - ui_eye() * 2.5f, pcy = 214.0f - ph * 0.5f;
     ui_sprite_part(UI_SPRITE_RAIN, RAIN_PHOTO_X, 0, 104, 124, pcx, pcy, pw, ph, angle, false, alpha_f(paper, alpha),
                    0.0f);
     float k = pw / 104.0f, pic = 84.0f * k;
@@ -3547,7 +3603,9 @@ static void draw_rain(const App *app, float alpha)
             ui_text_wrapped(artist_of(track), 40.0f + o, ty + title.height + 2.0f + o, artist.scale,
                             alpha_f(i == 0 ? c : soft, alpha), 150.0f, artist.lines, UI_ALIGN_LEFT);
         }
+        ui_depth(-1.5f);
         glass_lyrics(app, 0.0f, ink, dark, alpha);
+        ui_pop();
     }
     ui_view_end();
 }
@@ -3662,7 +3720,7 @@ static void draw_okay(const App *app, float alpha)
             continue;
         int k = (int)p->vx & 3;
         float size = 70.0f * p->size * (1.0f + 0.15f * (1.0f - p->life));
-        ui_sprite_part(UI_SPRITE_OKAY, 400 + (k & 1) * 56, (k >> 1) * 56, 56, 56, p->x + sx, p->y + sy, size, size,
+        ui_sprite_part(UI_SPRITE_OKAY, 400 + (k & 1) * 56, (k >> 1) * 56, 56, 56, p->x + sx - ui_eye() * 1.5f, p->y + sy, size, size,
                        p->phase, false, alpha_f(ink, alpha * 0.55f * p->life), 1.0f);
     }
 
@@ -3681,6 +3739,7 @@ static void draw_okay(const App *app, float alpha)
         bool stroke = (key & 1) == 0;  /* every other word sits on a stroke, written in the paper's colour */
         /* Each word (with its stroke) leans its own way, a few degrees. */
         float tilt = (okay_noise((unsigned)key * 7u + 3u) - 0.5f) * 0.2f;
+        ui_depth(-4.0f);
         ui_turn_begin(cx, cy, tilt);
         uint32_t word_ink = ink;
         if (stroke) {
@@ -3705,6 +3764,7 @@ static void draw_okay(const App *app, float alpha)
         float wa = anim ? clampf01(age / 2.0f) : 1.0f;
         ui_text(up, cx, cy - lh * 0.5f, s, alpha_f(word_ink, alpha * wa), UI_ALIGN_CENTER, 0.0f);
         ui_turn_end();
+        ui_pop();
     }
 
     /* Letterbox bars: black, with the song along the bottom and where it's at. */
@@ -4035,8 +4095,11 @@ static void draw_theme(const App *app)
         float v[VP_COUNT];
         VtLayer *l;
         vistheme_begin(t, i);
-        while ((l = vistheme_next(t, v)) != NULL)
+        while ((l = vistheme_next(t, v)) != NULL) {
+            ui_depth(fmaxf(-5.0f, fminf(v[VP_DEPTH], 6.0f))); /* where it lies in 3D; the screen itself if not given */
             draw_theme_layer(app, t, l, v);
+            ui_pop();
+        }
     }
 }
 

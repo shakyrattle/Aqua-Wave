@@ -1,0 +1,2111 @@
+# Aqua Wave in Japanese. How this file works: README.md
+name = 日本語
+
+# Main screens
+
+= Music
+音楽
+
+= Songs
+曲
+
+= Artists
+アーティスト
+
+= Albums
+アルバム
+
+= Playlists
+プレイリスト
+
+= Folders
+フォルダー
+
+= Search
+検索
+
+= Recently added
+最近追加した曲
+
+= Most played
+よく聴く曲
+
+= Favorites
+お気に入り
+
+= Visualizer
+ビジュアライザー
+
+= Moving a song
+曲を移動中
+
+= Up Next
+次に再生
+
+= Computer transfer
+パソコンから転送
+
+= Send to a 3DS
+3DSに送る
+
+= Receive from a 3DS
+3DSから受け取る
+
+= Sleep Timer
+スリープタイマー
+
+= Now Playing
+再生中
+
+= Nothing found
+見つかりません
+
+= %d found
+%d件
+
+= %d+ found
+%d件以上
+
+= song
+曲
+
+= songs
+曲
+
+= Unknown Artist
+不明なアーティスト
+
+= Unknown artist
+不明なアーティスト
+
+= Unknown Album
+不明なアルバム
+
+= Various Artists
+いろいろなアーティスト
+
+= New playlist
+新しいプレイリスト
+
+= New playlist...
+新しいプレイリスト...
+
+= All songs
+すべての曲
+
+= %d play
+%d回
+
+= %d plays
+%d回
+
+= %d song
+%d曲
+
+= %d songs
+%d曲
+
+= %d playlist
+%d件
+
+= %d playlists
+%d件
+
+= %d artist
+%d組
+
+= %d artists
+%d組
+
+= %d album
+%d枚
+
+= %d albums
+%d枚
+
+= %d folder
+%d個
+
+= %d folders
+%d個
+
+= %d song + stats
+%d曲 + 記録
+
+= %d songs + stats
+%d曲 + 記録
+
+= %d of %d
+%d / %d
+
+= Nothing yet
+まだありません
+
+= Playing
+再生中
+
+= Paused
+一時停止
+
+= Loading
+読み込み中
+
+= Can't play
+再生できません
+
+= No sound
+音が出ません
+
+= No sound: this 3DS needs its DSP firmware
+音が出ません：DSPファームウェアが必要です
+
+= This song couldn't be played
+この曲は再生できませんでした
+
+= Nothing playing yet
+まだ再生していません
+
+= Choose a song on the lower screen: press A or tap it.
+下画面で曲を選んでください（Aボタンかタッチ）。
+
+= No lyrics
+歌詞なし
+
+= Lyrics
+歌詞
+
+= Written by %s
+作詞・作曲：%s
+
+= Next:
+次：
+
+= Nothing next
+次の曲なし
+
+= Undo
+元に戻す
+
+# Button hints
+
+= Play/Pause
+再生/停止
+
+= Hold: Options
+長押し：メニュー
+
+= Settings
+設定
+
+= Move the song
+曲を移動
+
+= Done
+完了
+
+= Cancel
+キャンセル
+
+= Choose
+選ぶ
+
+= All or none
+全選択/解除
+
+= Options
+メニュー
+
+= Options (%d)
+メニュー (%d)
+
+= Stop transfer
+転送をやめる
+
+= Skip
+スキップ
+
+= Back or Stop
+戻る/中止
+
+= Choose and change
+選ぶ・変える
+
+= Select
+決定
+
+= Close
+とじる
+
+= Move
+移動
+
+= Library
+ライブラリ
+
+= Change time
+時間を変更
+
+= Start
+スタート
+
+= Turn off
+オフにする
+
+= Play  Hold: Options
+再生  長押し：メニュー
+
+= Back
+戻る
+
+# Library messages
+
+= Not found
+見つかりません
+
+= Not supported
+非対応
+
+= Opening folder...
+フォルダーを開いています...
+
+= Loading your music
+音楽を読み込んでいます
+
+= Reading folders on the SD card...
+SDカードのフォルダーを読んでいます...
+
+= Looking for songs... %d found so far.
+曲を探しています... %d曲見つかりました。
+
+= Looking for songs... %d
+曲を探しています... %d
+
+= Getting ready...
+準備中...
+
+= Reading song details: %d to go. This is only slow the first time.
+曲の情報を読んでいます：残り%d曲。時間がかかるのは最初だけです。
+
+= No Music folder yet
+Musicフォルダーがありません
+
+= Create a folder named "Music" at the top level of the SD card, copy your songs into it, then check again.
+SDカードの一番上に「Music」フォルダーを作り、曲を入れてからもう一度確認してください。
+
+= Check again
+もう一度確認
+
+= Can't read the SD card
+SDカードを読めません
+
+= Make sure the SD card is inserted properly, then try again. (Error %d)
+SDカードが正しく入っているか確かめて、もう一度試してください。（エラー %d）
+
+= Try again
+もう一度
+
+= No songs yet
+まだ曲がありません
+
+= Nothing played yet
+まだ再生していません
+
+= No favorites yet
+お気に入りはまだありません
+
+= Songs you add to the Music folder show here, newest first.
+Musicフォルダーに追加した曲が新しい順に並びます。
+
+= Songs you listen to (at least half way) show here, the ones you play most first.
+半分以上聴いた曲が、再生回数の多い順に並びます。
+
+= Tap the heart on Now Playing, or hold A on a song and choose "Add to Favorites".
+再生中画面のハートをタッチするか、曲の上でAを長押しして「お気に入りに追加」を選んでください。
+
+= Go back
+戻る
+
+= This playlist is empty
+このプレイリストは空です
+
+= To add music, hold A (or touch and hold) on a song, artist or album, then choose "Add to a playlist".
+曲・アーティスト・アルバムの上でAを長押し（またはタッチしたまま）して「プレイリストに追加」を選んでください。
+
+= No songs found
+曲が見つかりません
+
+= Add %s files to the Music folder on the SD card, then check again.
+SDカードのMusicフォルダーに%sのファイルを入れて、もう一度確認してください。
+
+= Your Music folder is empty
+Musicフォルダーは空です
+
+= This folder is empty
+このフォルダーは空です
+
+= Add %s files. %d other file here is hidden because it's not music.
+%sのファイルを入れてください。音楽ではないファイル%d個は表示していません。
+
+= Add %s files. %d other files here are hidden because they're not music.
+%sのファイルを入れてください。音楽ではないファイル%d個は表示していません。
+
+= Add %s files to see them here.
+%sのファイルを入れるとここに表示されます。
+
+= MP3, WAV, FLAC, Ogg, Opus or M4A
+MP3・WAV・FLAC・Ogg・Opus・M4A
+
+= MP3, WAV, FLAC, Ogg, Opus and M4A
+MP3・WAV・FLAC・Ogg・Opus・M4A
+
+= Now playing - %s
+再生中 - %s
+
+= Queued - %s
+予約済み - %s
+
+= Nothing is playing
+再生していません
+
+= Hold A on a song, album or playlist (or touch and hold it), then choose Play next or Add to the queue.
+曲・アルバム・プレイリストの上でAを長押し（またはタッチしたまま）して「次に再生」か「最後に追加」を選んでください。
+
+# Now Playing
+
+= Sleep
+スリープ
+
+= Effects
+エフェクト
+
+= Add
+追加
+
+= Off
+オフ
+
+= On
+オン
+
+= All
+全曲
+
+= One
+1曲
+
+= Queue
+予約
+
+= Sleep timer
+スリープタイマー
+
+= %d min
+%d分
+
+= %d h %d min
+%d時間%d分
+
+= %d h %02d min
+%d時間%02d分
+
+= Running: %s left
+動作中：残り%s
+
+= Music fades out, then stops
+音が小さくなって止まります
+
+= Restart
+やり直す
+
+= Not set
+未設定
+
+= Now
+今
+
+# Song menu
+
+= Play all next
+すべて次に再生
+
+= Play next
+次に再生
+
+= Add all to the queue
+すべて最後に追加
+
+= Add to the queue
+最後に追加
+
+= Play now
+今すぐ再生
+
+= Move...
+移動...
+
+= Remove from Up Next
+予約から外す
+
+= Clear Up Next
+予約をすべて消す
+
+= Show in list
+リストで表示
+
+= Play all
+すべて再生
+
+= Play
+再生
+
+= Add all to a playlist...
+すべてプレイリストに追加...
+
+= Add to a playlist...
+プレイリストに追加...
+
+= Add to playlist
+プレイリストに追加
+
+= Move up
+上へ
+
+= Move down
+下へ
+
+= Sort...
+並べ替え...
+
+= Title
+タイトル
+
+= Artist
+アーティスト
+
+= Album
+アルバム
+
+= Album artist
+アルバムアーティスト
+
+= Track
+トラック
+
+= File name
+ファイル名
+
+= title
+タイトル
+
+= artist
+アーティスト
+
+= album
+アルバム
+
+= file name
+ファイル名
+
+= Remove from this playlist
+このプレイリストから外す
+
+= Rename...
+名前を変更...
+
+= Export to the Music folder
+Musicフォルダーに書き出す
+
+= Select songs...
+曲を選ぶ...
+
+= Send to a 3DS...
+3DSに送る...
+
+= Add to Favorites
+お気に入りに追加
+
+= Remove from Favorites
+お気に入りから外す
+
+= Delete...
+削除...
+
+= Copy to my playlists
+自分のプレイリストにコピー
+
+= Delete this playlist
+このプレイリストを削除
+
+= Keep it
+残す
+
+= Song details
+曲の情報
+
+= Edit details
+情報を編集
+
+= Edit details...
+情報を編集...
+
+= Find lyrics again
+歌詞をもう一度探す
+
+= Find lyrics online
+歌詞をネットで探す
+
+= Delete downloaded lyrics
+ダウンロードした歌詞を削除
+
+= Save changes
+変更を保存
+
+= Sort "%s" by
+「%s」の並べ替え
+
+= Delete "%s"?
+「%s」を削除しますか？
+
+= Playlist name
+プレイリストの名前
+
+= Track number
+トラック番号
+
+= Artist, album or song
+アーティスト・アルバム・曲
+
+= Choose songs
+曲を選ぶ
+
+= %d song chosen
+%d曲を選択中
+
+= %d songs chosen
+%d曲を選択中
+
+# Messages
+
+= Added "%s" to Favorites.
+「%s」をお気に入りに追加しました。
+
+= Removed "%s" from Favorites.
+「%s」をお気に入りから外しました。
+
+= Already in Favorites.
+すでにお気に入りです。
+
+= Added %d song to Favorites.
+%d曲をお気に入りに追加しました。
+
+= Added %d songs to Favorites.
+%d曲をお気に入りに追加しました。
+
+= Removed %d song from Favorites.
+%d曲をお気に入りから外しました。
+
+= Removed %d songs from Favorites.
+%d曲をお気に入りから外しました。
+
+= Sound isn't available. The 3DS needs its DSP firmware (see the setup guide).
+音が出せません。DSPファームウェアが必要です（ガイドを見てください）。
+
+= None of this playlist's songs are on the SD card.
+このプレイリストの曲はSDカードにありません。
+
+= None of these songs are on the SD card.
+これらの曲はSDカードにありません。
+
+= This playlist is empty.
+このプレイリストは空です。
+
+= Choose a song to play first.
+先に曲を選んでください。
+
+= Nothing is playing yet.
+まだ再生していません。
+
+= it couldn't be read
+読めませんでした
+
+= its encoding isn't supported
+対応していない形式です
+
+= not enough memory
+メモリが足りません
+
+= it seems to be damaged
+壊れているようです
+
+= End of the list. Press play to start it again.
+リストの最後です。再生を押すと最初から始まります。
+
+= None of these songs could be played. %s
+再生できる曲がありませんでした。%s
+
+= Skipped "%s": %s.
+「%s」をとばしました：%s。
+
+= The file could not be read from the SD card.
+SDカードからファイルを読めませんでした。
+
+= The file seems to be damaged or isn't really this format.
+ファイルが壊れているか、別の形式のようです。
+
+= The file uses an encoding this player can't play.
+このプレーヤーでは再生できない形式です。
+
+= There wasn't enough memory to play it.
+メモリが足りませんでした。
+
+= Couldn't save settings to the SD card. They will reset next time.
+設定をSDカードに保存できませんでした。次回は元に戻ります。
+
+= Sleep timer: music stopped. Good night!
+スリープタイマーで音楽を止めました。おやすみなさい！
+
+= Sleep timer off.
+スリープタイマーをオフにしました。
+
+= The playing song is no longer in this folder.
+再生中の曲はこのフォルダーにありません。
+
+= Couldn't open the playing song's folder.
+再生中の曲のフォルダーを開けませんでした。
+
+= The playing song isn't in the library right now.
+再生中の曲は今ライブラリにありません。
+
+= Not enough memory.
+メモリが足りません。
+
+= Not enough memory to search.
+メモリが足りず、検索できません。
+
+= Not enough memory to queue these songs.
+メモリが足りず、曲を追加できません。
+
+= Not enough memory to queue more songs.
+メモリが足りず、これ以上追加できません。
+
+= Not enough memory to update the library.
+メモリが足りず、ライブラリを更新できません。
+
+= This song has no lyrics: hold A on it in a list to find some online.
+歌詞がありません。リストで曲の上でAを長押しすると探せます。
+
+= Press HOME to go to the HOME Menu.
+HOMEボタンでHOMEメニューに戻れます。
+
+= Connect the 3DS to Wi-Fi first (System Settings > Internet Settings).
+先に3DSをWi-Fiにつないでください（本体設定＞インターネット設定）。
+
+= The 3DS's network service didn't start. Try again.
+通信を開始できませんでした。もう一度試してください。
+
+= Lyrics are already being downloaded. Try again in a moment.
+歌詞をダウンロード中です。少し待ってください。
+
+= Still saving a song's details. Try again in a moment.
+曲の情報を保存中です。少し待ってください。
+
+= Still saving the last change. Try again in a moment.
+前の変更を保存中です。少し待ってください。
+
+= Couldn't start the download.
+ダウンロードを始められませんでした。
+
+= Looking for lyrics online (LRCLIB)...
+歌詞をネットで探しています（LRCLIB）...
+
+= Deleted the downloaded lyrics.
+ダウンロードした歌詞を削除しました。
+
+= Couldn't delete the lyrics file. Is the SD card locked?
+歌詞を削除できません。SDカードがロックされていませんか？
+
+= word-by-word
+単語ごとの
+
+= synced
+同期する
+
+= plain (not synced)
+同期しない
+
+= Found %s lyrics for "%s".
+%s歌詞が見つかりました：「%s」
+
+= No lyrics found online for "%s".
+「%s」の歌詞は見つかりませんでした。
+
+= "%s" is listed as instrumental: no lyrics.
+「%s」はインストゥルメンタルで、歌詞はありません。
+
+= Couldn't save the lyrics to the SD card.
+歌詞をSDカードに保存できませんでした。
+
+= Couldn't reach the lyrics service. Check the Wi-Fi connection.
+歌詞サービスにつながりません。Wi-Fiを確認してください。
+
+= Stopping after the current song...
+今の曲が終わったら止めます...
+
+= Stopping the lyrics downloads after the current song...
+今の曲で歌詞のダウンロードを止めます...
+
+= The library has no songs yet.
+ライブラリにまだ曲がありません。
+
+= Downloading lyrics for songs that have none. You can keep listening.
+足りない歌詞をダウンロード中です。そのまま聴けます。
+
+= Downloading lyrics asked for on the computer. You can keep listening.
+パソコンから頼まれた歌詞をダウンロード中です。そのまま聴けます。
+
+= Lyrics: the service couldn't be reached, stopped. Found %d before that.
+歌詞：つながらないので止めました。それまでに%d件見つかりました。
+
+= Lyrics: found %d of %d songs looked up (%d word-by-word, %d synced, %d plain).
+歌詞：%d / %d曲（単語ごと%d、同期%d、同期なし%d）。
+
+= Ready to continue where you left off. Press play.
+前回の続きから始められます。再生を押してください。
+
+= Couldn't save "%s" to the SD card.
+「%s」をSDカードに保存できませんでした。
+
+= "%s" is full (%d songs at most).
+「%s」はいっぱいです（最大%d曲）。
+
+= Already in "%s".
+すでに「%s」にあります。
+
+= These songs are already in "%s".
+これらの曲はすでに「%s」にあります。
+
+= Made "%s" with this song.
+この曲で「%s」を作りました。
+
+= Made "%s" with %d songs.
+「%s」を%d曲で作りました。
+
+= Added to "%s".
+「%s」に追加しました。
+
+= Added %d songs to "%s".
+%d曲を「%s」に追加しました。
+
+= Added %d songs to "%s" (%d already in it).
+%d曲を「%s」に追加しました（%d曲は追加済み）。
+
+= Couldn't save the playlist to the SD card.
+プレイリストを保存できませんでした。
+
+= Couldn't rename the playlist on the SD card.
+プレイリストの名前を変更できませんでした。
+
+= Couldn't delete the playlist from the SD card.
+プレイリストを削除できませんでした。
+
+= Couldn't write the playlist to the SD card.
+プレイリストを書き込めませんでした。
+
+= Couldn't save the copy to the SD card.
+コピーを保存できませんでした。
+
+= Deleted "%s".
+「%s」を削除しました。
+
+= Saved a copy as %s
+コピーを保存しました：%s
+
+= Copied to your playlists as "%s". You can change it there.
+「%s」としてコピーしました。自由に編集できます。
+
+= Removed "%s".
+「%s」を外しました。
+
+= Removed %d songs from "%s".
+%d曲を「%s」から外しました。
+
+= Back in Up Next.
+予約に戻しました。
+
+= %d songs are back in Up Next.
+%d曲を予約に戻しました。
+
+= That playlist is gone.
+そのプレイリストはもうありません。
+
+= "%s" is full: %d of %d songs are back.
+「%s」はいっぱいです。%d / %d曲を戻しました。
+
+= Back in "%s".
+「%s」に戻しました。
+
+= %d songs are back in "%s".
+%d曲を「%s」に戻しました。
+
+= Sorted by %s. Hold A on a song and choose Move to fine-tune.
+%sで並べ替えました。曲の上でAを長押しして「移動」で調整できます。
+
+= Choose some songs first.
+先に曲を選んでください。
+
+= That song is no longer in the Music folder.
+その曲はもうMusicフォルダーにありません。
+
+= This song isn't in the Music folder any more.
+この曲はもうMusicフォルダーにありません。
+
+= Saving the song's details...
+曲の情報を保存しています...
+
+= Saved the song's details.
+曲の情報を保存しました。
+
+= Couldn't save: %s
+保存できませんでした：%s
+
+= Saved in the app. %s files can't be changed yet, so other players won't see it.
+アプリに保存しました。%sファイルは変更できないため、他のプレーヤーには反映されません。
+
+= This kind of file can't hold song details.
+この形式には曲の情報を保存できません。
+
+= The file couldn't be opened. Is the SD card locked?
+ファイルを開けません。SDカードがロックされていませんか？
+
+= Writing to the SD card failed. Is it full or locked?
+SDカードに書き込めません。いっぱいか、ロックされていませんか？
+
+= Up Next is clear. The playing song carries on.
+予約を消しました。今の曲はそのまま続きます。
+
+= "%s" plays next.
+次は「%s」です。
+
+= Added "%s" to the queue.
+「%s」を最後に追加しました。
+
+= %d songs play next.
+次に%d曲を再生します。
+
+= Added %d songs to the queue.
+%d曲を最後に追加しました。
+
+= This folder's name is too long to open.
+フォルダー名が長すぎて開けません。
+
+= %s files aren't supported. Use %s instead.
+%sファイルには対応していません。%sを使ってください。
+
+= That folder is no longer on the SD card.
+そのフォルダーはもうSDカードにありません。
+
+= Couldn't open that folder (error %d).
+フォルダーを開けませんでした（エラー %d）。
+
+= Updating the library with the changes from your computer...
+ライブラリを更新しています...
+
+= Adding what arrived to the library...
+受け取った曲をライブラリに追加しています...
+
+= From the next song on, for songs with loudness (ReplayGain) tags.
+次の曲から、音量タグ（ReplayGain）のある曲に使います。
+
+= This console doesn't let apps dim the screens. Use the Home Menu's brightness.
+この本体ではアプリから画面を暗くできません。HOMEメニューで調整してください。
+
+= Battery saving on: every option below is on.
+節電オン：下の項目をすべてオンにしました。
+
+= Battery saving off: back to the usual look and speed.
+節電オフ：いつもの見た目と速さに戻しました。
+
+= Offline mode is on (Settings > Battery saving).
+オフラインモードがオンです（設定＞節電）。
+
+= Scanning the Music folder for songs and their details...
+Musicフォルダーを調べています...
+
+= Not connected to Wi-Fi: find lyrics later in Settings > Music > Lyrics.
+Wi-Fiにつながっていません。後で設定＞音楽＞歌詞から探せます。
+
+= No songs yet. Once you add some, Settings > Music > Lyrics finds their lyrics.
+まだ曲がありません。追加したら設定＞音楽＞歌詞で探せます。
+
+= Aqua Wave %s is out: Settings > Help & about > Update.
+Aqua Wave %sが出ました：設定＞ヘルプと情報＞更新。
+
+= This theme has a problem. %s.
+このテーマには問題があります。%s。
+
+= This theme asks for more than the 3DS can work out: some of it is left out.
+このテーマは3DSには重すぎるため、一部を省いています。
+
+= My %d
+わたしの%d
+
+# Settings
+
+= Appearance
+表示
+
+= Connections
+通信
+
+= Battery saving
+節電
+
+= Help & about
+ヘルプと情報
+
+= Dark
+ダーク
+
+= Light
+ライト
+
+= %s, %s
+%s・%s
+
+= Aqua
+アクア
+
+= Indigo
+インディゴ
+
+= Grape
+グレープ
+
+= Berry
+ベリー
+
+= Cherry
+チェリー
+
+= Sunset
+サンセット
+
+= Lime
+ライム
+
+= Silver
+シルバー
+
+= Scanning...
+調べています...
+
+= Scanning... %d found
+調べています... %d曲
+
+= %d song, lyrics
+%d曲・歌詞
+
+= %d songs, lyrics
+%d曲・歌詞
+
+= %d song - Scan again
+%d曲 - 調べ直す
+
+= %d songs - Scan again
+%d曲 - 調べ直す
+
+= Scan again
+調べ直す
+
+= Offline mode is on
+オフラインモード中
+
+= Computer, another 3DS
+パソコン・ほかの3DS
+
+= Some on
+一部オン
+
+= Buttons, tour, credits
+ボタン・紹介・クレジット
+
+= Theme
+テーマ
+
+= Accent
+カラー
+
+= Language
+言語
+
+= Automatic (%s)
+自動（%s）
+
+= Seek step
+早送りの幅
+
+= 5 s
+5秒
+
+= 10 s
+10秒
+
+= 15 s
+15秒
+
+= 30 s
+30秒
+
+= Even volume
+音量をそろえる
+
+= Bass
+低音
+
+= Vocal
+ボーカル
+
+= Small speakers
+小さいスピーカー
+
+= Small
+小型
+
+= My own
+自分用
+
+= Equalizer
+イコライザー
+
+= Equalizer...
+イコライザー...
+
+= Clock
+時計
+
+= 24-hour
+24時間
+
+= 12-hour
+12時間
+
+= List rows
+リスト
+
+= Compact
+せまい
+
+= Spaced
+ひろい
+
+= Music library
+ライブラリ
+
+= %d of %d checked, %d found
+%d / %d曲、%d件発見
+
+= Download missing lyrics
+足りない歌詞を取得
+
+= Another 3DS
+ほかの3DS
+
+= Receive songs from a 3DS
+曲を受け取る
+
+= Computer
+パソコン
+
+= Transfer songs from a browser
+ブラウザーから転送
+
+= Help
+ヘルプ
+
+= What each button does
+ボタンの説明
+
+= Welcome
+はじめに
+
+= Take the first-launch tour again
+最初の紹介をもう一度
+
+= Update
+更新
+
+= A new version is out!
+新しい版があります！
+
+= Look for a new version
+新しい版を探す
+
+= Check daily
+毎日確認
+
+= What's new
+新機能
+
+= The changes in each version
+各版の変更点
+
+= Credits
+クレジット
+
+= Who and what made Aqua Wave
+Aqua Waveを作った人ともの
+
+= Save battery
+電池を節約
+
+= All on
+すべてオン
+
+= All off
+すべてオフ
+
+= Animations
+アニメーション
+
+= Smooth edges
+なめらかな輪郭
+
+= Offline mode
+オフライン
+
+= Dim screens
+画面を暗く
+
+= Idle screen off
+未使用時に消灯
+
+= 30 frames/sec
+30フレーム/秒
+
+= Styles change with the theme: try both looks.
+テーマで見た目が変わります。両方試してみてください。
+
+= Classic
+クラシック
+
+= Simple
+シンプル
+
+= Vinyl
+レコード
+
+# Help window
+
+= Controls
+操作方法
+
+= Up/Down: move   Left/Right: page
+上下：移動   左右：ページ
+
+= Open or play; hold for options
+開く・再生、長押しでメニュー
+
+= Back one level
+ひとつ戻る
+
+= Play or pause
+再生・一時停止
+
+= Previous or next song
+前の曲・次の曲
+
+= Now Playing, or back to the library
+再生中画面とライブラリの切り替え
+
+= Jump back or forward (seek step)
+早戻し・早送り
+
+= Open or close Settings
+設定を開く・とじる
+
+= Go to the HOME Menu
+HOMEメニューへ
+
+= Exit the app
+アプリを終了
+
+= Queue (lower bar): Up Next. Touch: tap, swipe, or hold a row for options.
+予約（下のバー）：次に再生する曲。タッチ：タップ、スワイプ、行を長押しでメニュー。
+
+= Press B or tap anywhere to close
+Bか画面タッチでとじます
+
+= Up/Down or drag to scroll. B or tap outside to close
+上下かドラッグでスクロール。Bか外側タッチでとじます
+
+= Developer
+開発
+
+= Built with
+使用しているもの
+
+= Fonts
+フォント
+
+= Online services
+オンラインサービス
+
+= Art and ideas
+絵とアイデア
+
+# Computer transfer
+
+= The 3DS isn't on Wi-Fi
+Wi-Fiにつながっていません
+
+= The transfer couldn't start
+転送を始められませんでした
+
+= Turn on wireless and connect to your network in System Settings > Internet Settings, then try again.
+無線をオンにして、本体設定＞インターネット設定で接続してからもう一度試してください。
+
+= Networking didn't start on the 3DS. Check that wireless is on, then try again.
+通信を開始できませんでした。無線がオンか確かめて、もう一度試してください。
+
+= On a computer on the same Wi-Fi, open:
+同じWi-Fiのパソコンで開いてください：
+
+= Code
+コード
+
+= Receiving %s
+受信中：%s
+
+= Connected.
+接続中。
+
+= Waiting.
+待機中。
+
+= %s %d file received.
+%s%d個受け取りました。
+
+= %s %d files received.
+%s%d個受け取りました。
+
+= A browser is connected.
+ブラウザーが接続しています。
+
+= Waiting for a browser...
+ブラウザーを待っています...
+
+= Stop
+やめる
+
+= Received "%s".
+「%s」を受け取りました。
+
+= Receiving "%s"...
+「%s」を受信中...
+
+# 3DS to 3DS
+
+= %d file, %s
+%d個、%s
+
+= %d files, %s
+%d個、%s
+
+= A 3DS
+3DS
+
+= The other 3DS
+相手の3DS
+
+= Folder
+フォルダー
+
+= Playlist
+プレイリスト
+
+= Looking for a 3DS that is sending
+送信中の3DSを探しています
+
+= On the other 3DS, hold A on a song, album, artist, playlist or folder, choose "Send to a 3DS..." and Wi-Fi. Both must be on the same Wi-Fi network.
+相手の3DSで曲・アルバム・アーティスト・プレイリスト・フォルダーの上でAを長押しし、「3DSに送る...」とWi-Fiを選びます。同じWi-Fiにつないでください。
+
+= On the other 3DS, hold A on a song, album, artist, playlist or folder, choose "Send to a 3DS..." and Local wireless. Keep the two consoles close together.
+相手の3DSで曲・アルバム・アーティスト・プレイリスト・フォルダーの上でAを長押しし、「3DSに送る...」とローカル通信を選びます。2台を近づけてください。
+
+= Choose the 3DS sending to you:
+送ってくる3DSを選んでください：
+
+= %s · %s · code %04u
+%s・%s・コード%04u
+
+= %s · %s%s
+%s・%s%s
+
+=  (the first 4000)
+（最初の4000個）
+
+= Connect
+接続
+
+= Local wireless
+ローカル通信
+
+= Wi-Fi
+Wi-Fi
+
+= Anywhere, no router needed. Keep the two consoles close.
+どこでも使えます。2台を近づけてください。
+
+= Both on the same Wi-Fi network, as at home. Can be faster.
+家などの同じWi-Fiで。こちらの方が速いことがあります。
+
+= How should it go to the other 3DS?
+どの方法で送りますか？
+
+= How is the other 3DS sending?
+相手はどの方法で送りますか？
+
+= Choose the same on both consoles.
+2台とも同じものを選んでください。
+
+= Getting the files ready
+ファイルを準備中
+
+= Lyrics files and cover pictures go with the songs.
+歌詞とジャケットも一緒に送ります。
+
+= On the other 3DS (on the same Wi-Fi), open Settings > Connections > Another 3DS, choose Wi-Fi, then this code.
+相手の3DS（同じWi-Fi）で設定＞通信＞ほかの3DSを開き、Wi-Fiとこのコードを選んでください。
+
+= On the other 3DS, open Settings > Connections > Another 3DS, choose Local wireless, then this code.
+相手の3DSで設定＞通信＞ほかの3DSを開き、ローカル通信とこのコードを選んでください。
+
+= Connecting to %s
+%sに接続中
+
+= %s is looking at it
+%sが確認しています
+
+= Getting the list from %s
+%sからリストを取得中
+
+= Waiting for them to choose Receive.
+相手が「受け取る」を選ぶのを待っています。
+
+= %s wants to send you:
+%sから届くもの：
+
+= They go into your Music folder. Songs you already have are left out.
+Musicフォルダーに入ります。すでにある曲は除きます。
+
+= No thanks
+いいえ
+
+= Receive
+受け取る
+
+= Sending to %s
+%sに送信中
+
+= Receiving from %s
+%sから受信中
+
+= %d of %d: %s
+%d / %d：%s
+
+= %s of %s
+%s / %s
+
+=  · %s/s · about %d min left
+ · %s/秒 · 残り約%d分
+
+=  · %s/s · under a minute left
+ · %s/秒 · 残り1分以内
+
+= You can keep listening while it goes.
+このまま音楽を聴けます。
+
+= Sent to %s
+%sに送りました
+
+= Received from %s
+%sから受け取りました
+
+= %s: %d file.
+%s：%d個。
+
+= %s: %d files.
+%s：%d個。
+
+= New files in your Music folder: %d. Already there: %d.
+Musicフォルダーの新しいファイル：%d個。すでにあったもの：%d個。
+
+= %d new file in your Music folder.
+Musicフォルダーに%d個追加しました。
+
+= %d new files in your Music folder.
+Musicフォルダーに%d個追加しました。
+
+= The playlist "%s" is in your playlists.
+「%s」をプレイリストに追加しました。
+
+= Local share stopped
+共有を止めました
+
+= %s said no thanks
+%sが断りました
+
+= You said no thanks
+受け取りませんでした
+
+= Stopped on the other 3DS
+相手の3DSで止められました
+
+= The files that had fully arrived were kept.
+受け取り終わったファイルは残っています。
+
+= Stopped
+止めました
+
+= Local share didn't work
+共有できませんでした
+
+= This 3DS isn't connected to Wi-Fi. Connect both consoles to the same Wi-Fi network (System Settings > Internet Settings), then try again.
+Wi-Fiにつながっていません。2台を同じWi-Fiにつないで（本体設定）、もう一度試してください。
+
+= The other 3DS left (out of range, or its wireless was turned off).
+相手の3DSとの通信が切れました（遠いか、無線がオフです）。
+
+= There's nothing to send: the files weren't found on the SD card.
+送るものがありません。ファイルが見つかりませんでした。
+
+= Local wireless didn't start. Check that wireless is on (the switch, or the Home Menu's settings), then try again.
+ローカル通信を開始できません。無線がオンか確かめて、もう一度試してください。
+
+= Sharing over Wi-Fi didn't start. Try again, or use local wireless.
+Wi-Fiでの共有を開始できません。もう一度試すか、ローカル通信を使ってください。
+
+= The connection to the other 3DS closed (it left, or its Wi-Fi went off). [%s]
+相手の3DSとの接続が切れました。[%s]
+
+= Couldn't connect to that 3DS. Bring the two closer together and try again.
+接続できません。2台を近づけて、もう一度試してください。
+
+= Couldn't connect to that 3DS. Check that both are on the same Wi-Fi network and try again.
+接続できません。同じWi-Fiか確かめて、もう一度試してください。
+
+= The other 3DS stopped answering.
+相手の3DSから応答がありません。
+
+= Not enough room on the SD card: these need %.0f MB and %.0f MB is free.
+SDカードの空きが足りません：必要%.0f MB、空き%.0f MB。
+
+= Couldn't write "%s" on the SD card.
+「%s」をSDカードに書き込めませんでした。
+
+= Couldn't write on the SD card (is it full?).
+SDカードに書き込めません（いっぱいですか？）。
+
+# Effects, equalizer, stats, details
+
+= Blurry
+こもった音
+
+= Karaoke
+カラオケ
+
+= Old radio
+古いラジオ
+
+= Underwater
+水の中
+
+= Around you
+まわる音
+
+= Room
+部屋
+
+= Hall
+ホール
+
+= Church
+教会
+
+= Short
+短い
+
+= Long
+長い
+
+= Speed
+速さ
+
+= Reverb
+残響
+
+= Echo
+エコー
+
+= Effects...
+エフェクト...
+
+= All bands to 0
+すべて0に
+
+= Listening time
+聴いた時間
+
+= Since %s
+%sから
+
+= Plays
+再生回数
+
+= Different song
+曲の種類
+
+= Different songs
+曲の種類
+
+= Your year (SELECT)
+今年のまとめ (SELECT)
+
+= Full list (Y)
+全リスト (Y)
+
+= Nothing here yet. A song counts as played once it has played half way.
+まだ何もありません。半分まで聴くと1回と数えます。
+
+= Unknown
+不明
+
+=  (track %d)
+（トラック%d）
+
+= Length
+長さ
+
+= mono
+モノラル
+
+= stereo
+ステレオ
+
+= Format
+形式
+
+= About %d kbps
+約%d kbps
+
+= Bitrate
+ビットレート
+
+= Size
+サイズ
+
+= %d time, last on %s
+%d回、最後は%s
+
+= %d times, last on %s
+%d回、最後は%s
+
+= Not yet
+まだ
+
+= Played
+再生
+
+= Listened
+聴いた時間
+
+= Added
+追加日
+
+= File
+ファイル
+
+= Jan
+1月
+
+= Feb
+2月
+
+= Mar
+3月
+
+= Apr
+4月
+
+= May
+5月
+
+= Jun
+6月
+
+= Jul
+7月
+
+= Aug
+8月
+
+= Sep
+9月
+
+= Oct
+10月
+
+= Nov
+11月
+
+= Dec
+12月
+
+= January
+1月
+
+= February
+2月
+
+= March
+3月
+
+= April
+4月
+
+= June
+6月
+
+= July
+7月
+
+= August
+8月
+
+= September
+9月
+
+= October
+10月
+
+= November
+11月
+
+= December
+12月
+
+# Your year in music
+
+= Hours listened, by month
+月ごとの聴いた時間
+
+= play
+再生
+
+= plays
+再生
+
+= different song
+曲の種類
+
+= different songs
+曲の種類
+
+= song added
+追加した曲
+
+= songs added
+追加した曲
+
+= Press A to look back on what you listened to.
+Aで今年聴いた音楽を振り返りましょう。
+
+= Months are counted since version 1.2.0: what you heard before is in the totals only.
+月ごとの記録はバージョン1.2.0からです。それより前は合計にだけ入ります。
+
+= Your year in music
+今年の音楽まとめ
+
+= Time well spent
+音楽と過ごした時間
+
+= Top songs
+トップの曲
+
+= Top artists
+トップアーティスト
+
+= Top albums
+トップアルバム
+
+= Month by month
+月ごとに
+
+= That was your year
+こんな1年でした
+
+= It's in your playlists. Enjoy it again!
+プレイリストに入りました。もう一度楽しんでください！
+
+= Keep the songs you played most as a playlist?
+よく聴いた曲をプレイリストにしますか？
+
+= See %d
+%dを見る
+
+= Save as a playlist
+プレイリストに保存
+
+= Your song of the year
+今年の1曲
+
+= Your artist of the year
+今年のアーティスト
+
+= Your album of the year
+今年のアルバム
+
+= The songs that kept you company.
+いつもそばにあった曲たち。
+
+= That's %d whole day of music.
+まるまる%d日分の音楽です。
+
+= That's %d whole days of music.
+まるまる%d日分の音楽です。
+
+= of music, wherever you were.
+どこにいても音楽と一緒でした。
+
+= You listened for
+聴いた時間は
+
+= %s of music in one month.
+1か月で%sの音楽。
+
+= Your busiest month
+一番聴いた月
+
+= Here's to the next songs!
+次の1曲もお楽しみに！
+
+= Next
+次へ
+
+# Update
+
+= Look again
+もう一度探す
+
+= Install it again
+もう一度入れる
+
+= Install
+インストール
+
+= Look for a computer
+パソコンを探す
+
+= Looking for a new version...
+新しい版を探しています...
+
+= Looking for the computer...
+パソコンを探しています...
+
+= No new version found
+新しい版は見つかりません
+
+= No computer found
+パソコンが見つかりません
+
+= No Wi-Fi
+Wi-Fiなし
+
+= Connect the 3DS to a network in the System Settings, then look again.
+本体設定でネットワークにつないでから、もう一度探してください。
+
+= You have the newest version
+最新の版です
+
+= The newest on GitHub is %s.
+GitHubの最新は%sです。
+
+= Version %s is ready
+バージョン%sがあります
+
+= You have the newest build
+最新の版です
+
+= A new build is ready
+新しい版があります
+
+= %.1f MB to download. Your songs, playlists and settings stay as they are. Aqua Wave starts again by itself afterwards.
+ダウンロードは%.1f MB。曲・プレイリスト・設定はそのままです。終わるとAqua Waveは自動で再起動します。
+
+= Installing... %d%%
+インストール中... %d%%
+
+= Keep the 3DS on. B stops it, and nothing changes.
+電源を切らないでください。Bで中止でき、何も変わりません。
+
+= Installed!
+完了しました！
+
+= Starting again... If the Homebrew Launcher opens instead, start Aqua Wave from there.
+再起動しています... Homebrew Launcherが開いたら、そこからAqua Waveを起動してください。
+
+= That didn't work
+うまくいきませんでした
+
+= %s Nothing was changed.
+%s何も変わっていません。
+
+= This is version %s, made on %s
+バージョン%s（%s）
+
+= There is no release to download yet.
+ダウンロードできる版はまだありません。
+
+= GitHub couldn't be reached. Check the Wi-Fi, and the date and time in the System Settings.
+GitHubにつながりません。Wi-Fiと本体の日付・時刻を確認してください。
+
+= GitHub couldn't be reached.
+GitHubにつながりません。
+
+= The connection was lost.
+接続が切れました。
+
+= The download was damaged.
+ダウンロードが壊れていました。
+
+= The SD card couldn't be written. Is it full?
+SDカードに書き込めません。いっぱいではありませんか？
+
+= Stopped.
+中止しました。
+
+# Welcome
+
+= Let's get you set up
+はじめの設定をしましょう
+
+= A few quick choices, about a minute. You can change all of them later in Settings (SELECT).
+1分ほどで終わります。あとから設定（SELECT）ですべて変えられます。
+
+= Look
+見た目
+
+= Colour
+色
+
+= Buttons
+ボタン
+
+= Adding songs
+曲の追加
+
+= Press A to start
+Aを押してスタート
+
+= Lyrics show on the upper screen and can follow the song line by line, or word by word. The 3DS can look them up online (LRCLIB, free) for songs that have none.
+歌詞は上画面に表示され、行や単語ごとに曲を追いかけます。歌詞がない曲はネット（LRCLIB、無料）で探せます。
+
+= Yes, download lyrics
+はい、ダウンロードする
+
+= This copy of the app can't go online
+この版はネットに接続できません
+
+= Connect to Wi-Fi first (System Settings)
+先にWi-Fiにつないでください（本体設定）
+
+= In the background, while you listen
+音楽を聴いている間に取得します
+
+= Not now
+あとで
+
+= Settings > Music > Lyrics does it any time
+設定＞音楽＞歌詞からいつでもできます
+
+= Jump back or forward in the song
+曲の早戻し・早送り
+
+= Touch: tap, swipe, or hold a row for options.
+タッチ：タップ、スワイプ、行を長押しでメニュー。
+
+= Put the 3DS and the computer on the same Wi-Fi network.
+3DSとパソコンを同じWi-Fiにつなぎます。
+
+= On the 3DS: SELECT > Computer. An address and a code appear.
+3DSでSELECT＞通信＞パソコンを選ぶと、アドレスとコードが出ます。
+
+= Type the address in the computer's web browser, then the code.
+パソコンのブラウザーにアドレスを入れ、次にコードを入れます。
+
+= Then add songs, folders, cover art and lyrics, or tidy up. Copying songs into the Music folder on the SD card works too.
+曲・フォルダー・ジャケット・歌詞を追加したり整理したりできます。SDカードのMusicフォルダーに直接入れてもかまいません。
+
+= All set!
+準備完了！
+
+= %d song ready to play.
+%d曲を再生できます。
+
+= %d songs ready to play.
+%d曲を再生できます。
+
+= No songs yet: add some from a computer, or put them in the Music folder.
+まだ曲がありません。パソコンから送るか、Musicフォルダーに入れてください。
+
+= Lyrics will download in the background.
+歌詞は裏でダウンロードします。
+
+= Help (Settings) shows the buttons again.
+ボタンの説明は設定のヘルプで見られます。
+
+= Settings > Help & about > Welcome shows this tour again.
+この紹介は設定＞ヘルプと情報＞はじめにで見られます。
+
+= Welcome  %d / %d
+はじめに  %d / %d
+
+= Let's go
+はじめる
+
+= Welcome to Aqua Wave!
+Aqua Waveへようこそ！
+
+= Light or dark?
+ライト？ダーク？
+
+= Pick a colour
+色を選ぼう
+
+= The buttons
+ボタンの使い方
+
+= Songs from a computer
+パソコンから曲を送る
+
+= You're all set
+準備ができました
+
+= Your music, on both screens. Let's make it yours.
+2つの画面で音楽を。自分好みにしましょう。
+
+= Choose the look you like. It changes right away.
+好きな見た目を選んでください。すぐに変わります。
+
+= Used for highlights, buttons and the music bar.
+選択中の項目、ボタン、再生バーに使います。
+
+= Sing along: lyrics can follow the song as it plays.
+一緒に歌おう：歌詞が曲を追いかけます。
+
+= Everything works with the buttons or the stylus.
+ボタンでもタッチペンでも操作できます。
+
+= Add and organise songs from a web browser, over Wi-Fi.
+Wi-Fi経由でブラウザーから曲を追加・整理できます。
+
+= Enjoy your music!
+音楽を楽しんでください！
+
+# The computer page's news, on the 3DS
+
+= A browser connected.
+ブラウザーが接続しました。
+
+= An upload was interrupted.
+受信が中断されました。
+
+= Several wrong PINs were tried.
+間違ったコードが何度か入力されました。
+
+= Asked to find lyrics online.
+歌詞の検索を頼まれました。
+
+= Waiting for a browser.
+ブラウザーを待っています。
+
+= Sending "%.100s" as a ZIP...
+「%.100s」をZIPで送信中...
+
+= Changed the details of "%s".
+「%s」の情報を変更しました。
+
+= Saved the playlist "%s".
+プレイリスト「%s」を保存しました。
+
+= Deleted the playlist "%s".
+プレイリスト「%s」を削除しました。
+
+= Made the folder "%s".
+フォルダー「%s」を作りました。
+
+= Renamed to "%s".
+「%s」に名前を変えました。
+
+= Moved "%s".
+「%s」を移動しました。
+
+= Couldn't write on the SD card.
+SDカードに書き込めませんでした。
+
+= The other 3DS sent something this app can't read.
+相手から読めないデータが届きました。
+
+= The other 3DS sent less than it offered.
+相手から届いたファイルが足りません。
+
+= The 3DS didn't allow installing (%08lX).
+インストールが許可されませんでした（%08lX）。
+
+= The 3DS couldn't install it (%08lX).
+インストールできませんでした（%08lX）。
+
+= Not enough memory to remember that.
+メモリが足りません。
+
+= Not enough memory to remember them all.
+メモリが足りません。
+
+= Not enough memory to queue this folder.
+メモリが足りません。
+
+= Not enough memory to queue this playlist.
+メモリが足りません。
+
+= Not enough memory to put them all back.
+メモリが足りません。
+
+= Not enough memory to choose songs.
+メモリが足りません。
+
+= Not enough memory to start the transfer.
+メモリが足りません。
+
+= Not enough memory to start local wireless.
+メモリが足りません。
+
+= Not enough memory to send these.
+メモリが足りません。
+
+= Not enough memory to send these files.
+メモリが足りません。
+
+= Not enough memory to receive these files.
+メモリが足りません。
+
+= Not enough memory for the list of files.
+メモリが足りません。
+
+= Not enough memory to change this file.
+メモリが足りません。
+
+= The file is laid out in a way the app doesn't change safely.
+この作りのファイルは安全に変更できません。
+
+= Saved.
+保存しました。

@@ -8,10 +8,19 @@
 #include <string.h>
 #include <time.h>
 
+#include "changelog.h"
 #include "textutil.h"
 #include "theme.h"
 #include "visualizers.h"
 #include "welcome.h"
+#include "lang.h"
+
+#ifdef __3DS__
+#include "changelog_md.h" /* CHANGELOG.md, built in */
+#else
+extern const unsigned char changelog_md[];
+extern const size_t changelog_md_size;
+#endif
 
 #define PI 3.14159265f
 
@@ -39,8 +48,12 @@ static void draw_top_background(const App *app)
     ui_rect_vgrad(0.0f, 0.0f, TOP_W, SCREEN_H, COL_BG_TOP_HIGH, COL_BG_TOP_LOW);
     /* A soft horizon sweep behind the button hints, drifting slowly when motion is on. */
     float drift = app_animations(app) ? sinf((float)app->frame * 0.006f) * 14.0f : 0.0f;
+    ui_depth(5.0f);
     ui_ellipse(-80.0f + drift, 192.0f, 560.0f, 150.0f, COL_DECOR_SOFT);
+    ui_pop();
+    ui_depth(3.0f);
     ui_ellipse(-40.0f - drift * 1.6f, 208.0f, 300.0f, 110.0f, COL_DECOR_TINT);
+    ui_pop();
 }
 
 static void draw_status_bar_on(const App *app, bool over_picture);
@@ -262,7 +275,9 @@ static void draw_now_playing(const App *app)
         ui_round_rect(x - 3.0f, y - 3.0f, w + 6.0f, h + 6.0f, r + 3.0f, ui_with_alpha(COL_FOCUS, alpha));
     }
     ui_panel(x, y, w, h, r);
+    ui_depth(-3.0f); /* in 3D the cover floats over the card */
     draw_artwork(app, 26.0f, 40.0f, 112.0f, track != NULL, change < 1.0f ? sinf(PI * change) * 0.14f : 0.0f);
+    ui_pop();
 
     const float tx = 152.0f;
     const float tw = 222.0f;
@@ -279,7 +294,9 @@ static void draw_now_playing(const App *app)
 
     float chip = draw_status_chip(app, tx, 40.0f);
     draw_mode_indicators(app, tx + chip + 6.0f, 40.0f);
+    ui_depth(-1.5f);
     ui_text_wrapped(track->title, tx, 63.0f, TEXT_TITLE, COL_TEXT, tw, 2, UI_ALIGN_LEFT);
+    ui_pop();
 
     /* Fixed rows below the title so the layout does not jump between tracks. */
     float line_y = 63.0f + 2.0f * ui_line_height(TEXT_TITLE) + 5.0f;
@@ -292,7 +309,7 @@ static void draw_now_playing(const App *app)
         detail_line(tx, line_y, tw, track->album);
     } else {
         ui_icon_folder(tx + 7.0f, line_y + 8.0f, 11.0f);
-        detail_line(tx, line_y, tw, p->context_title);
+        detail_line(tx, line_y, tw, T(p->context_title));
     }
 
     line_y += 21.0f;
@@ -302,8 +319,8 @@ static void draw_now_playing(const App *app)
         chip_w += 5.0f + ui_chip("Lyrics", tx + chip_w + 5.0f, line_y + 8.0f, COL_FOCUS_SOFT, COL_PRIMARY_INK);
     else if (app->settings.visualizer == VIS_LYRICS)
         chip_w += 5.0f + ui_chip("No lyrics", tx + chip_w + 5.0f, line_y + 8.0f, COL_CHIP_BG, COL_TEXT_MUTED);
-    char position[48];
-    snprintf(position, sizeof position, "%d of %d", p->index + 1, p->count);
+    char position[96];
+    snprintf(position, sizeof position, T("%d of %d"), p->index + 1, p->count);
     ui_text_vcenter(position, tx + chip_w + 8.0f, line_y, 16.0f, TEXT_SMALL, COL_TEXT_MUTED, UI_ALIGN_LEFT,
                     tw - chip_w - 8.0f);
     ui_pop();
@@ -577,11 +594,13 @@ static void draw_lyrics(const App *app)
         else if (t >= line->end)
             state = 1;
         float max_alpha = state == 3 ? 0.85f : 1.0f; /* untimed lyrics: all lines evenly readable */
+        ui_depth(state == 0 ? -2.5f : 0.0f); /* in 3D the line being sung comes forward */
         draw_lyric_words(app, line->first, line->count, LYRIC_SCALE, LYRIC_X, top, state == 3 ? 0 : state, t,
                          line->begin, max_alpha);
         if (line->bg_count > 0)
             draw_lyric_words(app, line->bg_first, line->bg_count, LYRIC_BG_SCALE, LYRIC_X, top, state == 3 ? 0 : state,
                              t, line->begin, 0.85f);
+        ui_pop();
     }
 
     /* Who wrote it, after the last line. */
@@ -589,8 +608,8 @@ static void draw_lyrics(const App *app)
         float y = origin + app->lyrics_height + 6.0f;
         float fade = edge_fade(y, 14.0f);
         if (fade > 0.0f) {
-            char credit[200];
-            snprintf(credit, sizeof credit, "Written by %s", l->songwriters);
+            char credit[400];
+            snprintf(credit, sizeof credit, T("Written by %s"), l->songwriters);
             ui_text(credit, LYRIC_X, y, TEXT_SMALL, ui_with_alpha(COL_TEXT_MUTED, (uint8_t)(fade * 255.0f)),
                     UI_ALIGN_LEFT, LYRIC_WIDTH);
         }
@@ -619,7 +638,7 @@ static void draw_perf(const App *app)
         for (int i = 0; i < 4; i++) {
             if (i < 3 ? !m->count : !m->frame)
                 continue;
-            char text[24];
+            char text[48];
             snprintf(text, sizeof text, i == 3 ? "%lu ms" : "%lu", values[i]);
             ui_text_vcenter(text, x + right[i], ry, row, TEXT_TINY, ink, UI_ALIGN_RIGHT, 0.0f);
         }
@@ -724,23 +743,23 @@ static void header_count(const App *app, char *out, size_t size)
     case VIEW_ALBUM_SONGS:
     case VIEW_PLAYLIST_SONGS:
     case VIEW_AUTO:
-        snprintf(out, size, "%d song%s", n, n == 1 ? "" : "s");
+        snprintf(out, size, TN("%d song", "%d songs", n), n);
         break;
     case VIEW_PLAYLISTS:
         if (n > 1)
-            snprintf(out, size, "%d playlist%s", n - 1, n == 2 ? "" : "s");
+            snprintf(out, size, TN("%d playlist", "%d playlists", n - 1), n - 1);
         break;
     case VIEW_ARTISTS:
-        snprintf(out, size, "%d artist%s", n, n == 1 ? "" : "s");
+        snprintf(out, size, TN("%d artist", "%d artists", n), n);
         break;
     case VIEW_ALBUMS:
-        snprintf(out, size, "%d album%s", n, n == 1 ? "" : "s");
+        snprintf(out, size, TN("%d album", "%d albums", n), n);
         break;
     case VIEW_FOLDERS:
         if (app->visible_songs > 0)
-            snprintf(out, size, "%d song%s", app->visible_songs, app->visible_songs == 1 ? "" : "s");
+            snprintf(out, size, TN("%d song", "%d songs", app->visible_songs), app->visible_songs);
         else if (app->visible_folders > 0)
-            snprintf(out, size, "%d folder%s", app->visible_folders, app->visible_folders == 1 ? "" : "s");
+            snprintf(out, size, TN("%d folder", "%d folders", app->visible_folders), app->visible_folders);
         break;
     default:
         break;
@@ -787,7 +806,7 @@ static void draw_header(const App *app)
 
     /* Beside it: loading spinner or how many things the list holds. */
     if (!app->settings_open && !app->now_open && !app->queue_open) {
-        char count[32] = "";
+        char count[64] = "";
         header_count(app, count, sizeof count);
         if (app_list_busy(app)) {
             ui_spinner(right - 9.0f, HEADER_H * 0.5f, 7.0f, COL_TEXT_ON_PRIMARY, app->frame);
@@ -1138,13 +1157,14 @@ static void draw_home_big(const App *app, int card, UiRect r, bool pressed)
     ui_text_vcenter(row.title, r.x + 8.0f, y + r.h - 40.0f + 1.0f, 18.0f, scale, ui_with_alpha(t->edge, 0xC0),
                     UI_ALIGN_LEFT, 0.0f);
     ui_text_vcenter(row.title, r.x + 7.0f, y + r.h - 40.0f, 18.0f, scale, COL_WHITE, UI_ALIGN_LEFT, 0.0f);
-    char line[32] = "";
+    char line[64] = "";
     if (row.detail[0] >= '0' && row.detail[0] <= '9') {
         int n = atoi(row.detail);
         if (n == 0)
-            snprintf(line, sizeof line, "Nothing yet");
+            snprintf(line, sizeof line, T("Nothing yet"));
         else
-            snprintf(line, sizeof line, "%d song%s%s", n, n == 1 ? "" : "s", card == HOME_MOST_PLAYED ? " + stats" : "");
+            snprintf(line, sizeof line, card == HOME_MOST_PLAYED ? TN("%d song + stats", "%d songs + stats", n)
+                                                                 : TN("%d song", "%d songs", n), n);
     }
     ui_text_vcenter(line, r.x + 7.0f, y + r.h - 22.0f, 14.0f, fit_scale(line, TEXT_TINY, max_w), ui_with_alpha(COL_WHITE, 0xE8),
                     UI_ALIGN_LEFT, max_w);
@@ -1208,7 +1228,7 @@ static void draw_state_card(const App *app, ListMode mode)
     const char *title = "";
     const char *body = "";
     const char *action = NULL;
-    char body_buf[200];
+    char body_buf[400];
 
     ui_rect(0.0f, LIST_Y, BOTTOM_W, LIST_H, COL_BG_BOTTOM);
     if (mode == LIST_BLANK)
@@ -1227,10 +1247,10 @@ static void draw_state_card(const App *app, ListMode mode)
         if (folders || !lib->scanning) {
             body = "Reading folders on the SD card...";
         } else if (lib->walking) {
-            snprintf(body_buf, sizeof body_buf, "Looking for songs... %d found so far.", library_scan_found(lib));
+            snprintf(body_buf, sizeof body_buf, T("Looking for songs... %d found so far."), library_scan_found(lib));
             body = body_buf;
         } else {
-            snprintf(body_buf, sizeof body_buf, "Reading song details: %d to go. This is only slow the first time.",
+            snprintf(body_buf, sizeof body_buf, T("Reading song details: %d to go. This is only slow the first time."),
                      library_scan_tags_left(lib));
             body = body_buf;
         }
@@ -1248,7 +1268,7 @@ static void draw_state_card(const App *app, ListMode mode)
         ui_icon_error(cx, icon_cy, 22.0f);
         title = "Can't read the SD card";
         snprintf(body_buf, sizeof body_buf,
-                 "Make sure the SD card is inserted properly, then try again. (Error %d)",
+                 T("Make sure the SD card is inserted properly, then try again. (Error %d)"),
                  folders ? b->error_code : lib->error_code);
         body = body_buf;
         action = "Try again";
@@ -1289,7 +1309,7 @@ static void draw_state_card(const App *app, ListMode mode)
             ui_icon_note(cx, icon_cy, 22.0f, COL_ICON);
             title = "No songs found";
             snprintf(body_buf, sizeof body_buf,
-                     "Add %s files to the Music folder on the SD card, then check again.", format_list(true));
+                     T("Add %s files to the Music folder on the SD card, then check again."), format_list(true));
             body = body_buf;
             action = "Check again";
             break;
@@ -1301,11 +1321,12 @@ static void draw_state_card(const App *app, ListMode mode)
         int hidden = b->hidden_count;
         if (hidden > 0) {
             snprintf(body_buf, sizeof body_buf,
-                     "Add %s files. %d other file%s here %s hidden because %s not music.",
-                     format_list(true), hidden, hidden == 1 ? "" : "s", hidden == 1 ? "is" : "are", hidden == 1 ? "it's" : "they're");
+                     TN("Add %s files. %d other file here is hidden because it's not music.",
+                        "Add %s files. %d other files here are hidden because they're not music.", hidden),
+                     format_list(true), hidden);
             body = body_buf;
         } else {
-            snprintf(body_buf, sizeof body_buf, "Add %s files to see them here.", format_list(true));
+            snprintf(body_buf, sizeof body_buf, T("Add %s files to see them here."), format_list(true));
             body = body_buf;
         }
         break;
@@ -1425,17 +1446,19 @@ static void draw_sleep_button(const App *app)
     float dy = ui_button(r, running ? UI_BUTTON_PRIMARY : UI_BUTTON_SECONDARY, app_button_pressed(app, BTN_SLEEP),
                          app_button_enabled(app, BTN_SLEEP));
     uint32_t ink = running ? COL_TEXT_ON_PRIMARY : COL_PRIMARY_INK;
-    char label[24] = "Sleep";
+    char label[96];
+    snprintf(label, sizeof label, "%s", T("Sleep"));
     if (running)
         format_time(label, sizeof label, left + 999u); /* round up: never show 0:00 while running */
-    float w = 16.0f + ui_text_width(label, TEXT_SMALL);
+    float scale = running ? TEXT_SMALL : fit_scale(label, TEXT_SMALL, r.w - 24.0f);
+    float w = 16.0f + ui_text_width(label, scale);
     float x = r.x + (r.w - w) * 0.5f;
-    if (w > r.w - 6.0f) { /* hours: the time alone */
+    if (running && w > r.w - 6.0f) { /* hours: the time alone */
         ui_text_vcenter(label, r.x + r.w * 0.5f, r.y + dy, r.h, TEXT_SMALL, COL_TEXT_ON_PRIMARY, UI_ALIGN_CENTER, 0.0f);
         return;
     }
     ui_icon_moon(x + 6.0f, r.y + r.h * 0.5f + dy, 12.0f, ink, running ? COL_PRIMARY : COL_PANEL_TOP);
-    ui_text_vcenter(label, x + 16.0f, r.y + dy, r.h, TEXT_SMALL, running ? COL_TEXT_ON_PRIMARY : COL_TEXT,
+    ui_text_vcenter(label, x + 16.0f, r.y + dy, r.h, scale, running ? COL_TEXT_ON_PRIMARY : COL_TEXT,
                     UI_ALIGN_LEFT, 0.0f);
 }
 
@@ -1449,10 +1472,11 @@ static void draw_effects_button(const App *app)
     float dy = ui_button(r, on ? UI_BUTTON_PRIMARY : UI_BUTTON_SECONDARY, app_button_pressed(app, BTN_EFFECTS), enabled);
     uint32_t ink = !enabled ? COL_DISABLED_ICON : (on ? COL_TEXT_ON_PRIMARY : COL_PRIMARY_INK);
     const char *label = "Effects";
-    float w = 14.0f + ui_text_width(label, TEXT_SMALL);
+    float scale = fit_scale(label, TEXT_SMALL, r.w - 20.0f);
+    float w = 14.0f + ui_text_width(label, scale);
     float x = r.x + (r.w - w) * 0.5f;
     ui_sparkle(x + 5.0f, r.y + r.h * 0.5f + dy, 6.0f, ink);
-    ui_text_vcenter(label, x + 14.0f, r.y + dy, r.h, TEXT_SMALL,
+    ui_text_vcenter(label, x + 14.0f, r.y + dy, r.h, scale,
                     !enabled ? COL_TEXT_MUTED : (on ? COL_TEXT_ON_PRIMARY : COL_TEXT), UI_ALIGN_LEFT, r.w - 14.0f);
 }
 
@@ -1534,8 +1558,8 @@ static void draw_now_screen(const App *app)
 
     /* Between the times under the timebar: the format and the place in the queue. */
     if (track) {
-        char position[48];
-        snprintf(position, sizeof position, "%d of %d", p->index + 1, p->count);
+        char position[96];
+        snprintf(position, sizeof position, T("%d of %d"), p->index + 1, p->count);
         const char *format = format_label(track->format);
         float chip_w = ui_chip_width(format);
         float total = chip_w + 6.0f + ui_text_width(position, TEXT_SMALL);
@@ -1613,17 +1637,17 @@ static void draw_sleep_window(const App *app)
         ui_rect(cxb - 8.0f, cyb - 1.5f, 16.0f, 3.0f, ink);
         ui_rect(cxb - 1.5f, cyb - 8.0f, 3.0f, 16.0f, ink);
     }
-    char value[32];
-    snprintf(value, sizeof value, "%d min", app->sleep_minutes);
+    char value[64];
+    snprintf(value, sizeof value, T("%d min"), app->sleep_minutes);
     ui_text_vcenter(value, cx, 74.0f, 28.0f, TEXT_TITLE, COL_TEXT, UI_ALIGN_CENTER, 0.0f);
     uint32_t left = app_sleep_remaining_ms(app);
-    char status[48];
+    char status[96];
     if (left > 0) {
         char time[16];
         format_time(time, sizeof time, left + 999u);
-        snprintf(status, sizeof status, "Running: %s left", time);
+        snprintf(status, sizeof status, T("Running: %s left"), time);
     } else {
-        snprintf(status, sizeof status, "Music fades out, then stops");
+        snprintf(status, sizeof status, T("Music fades out, then stops"));
     }
     ui_text(status, cx, 102.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_CENTER, 150.0f);
 
@@ -1635,7 +1659,7 @@ static void draw_sleep_window(const App *app)
         bool chosen = app->sleep_minutes == k_sleep_presets[i];
         float dy = ui_button(r, chosen ? UI_BUTTON_PRIMARY : UI_BUTTON_SECONDARY, app_button_pressed(app, id), true);
         char label[16];
-        snprintf(label, sizeof label, "%d min", k_sleep_presets[i]);
+        snprintf(label, sizeof label, T("%d min"), k_sleep_presets[i]);
         ui_text_vcenter(label, r.x + r.w * 0.5f, r.y + dy, r.h, TEXT_SMALL,
                         chosen ? COL_TEXT_ON_PRIMARY : COL_TEXT, UI_ALIGN_CENTER, 0.0f);
     }
@@ -1851,7 +1875,7 @@ static void draw_transport_button(const App *app, ButtonId id)
     case BTN_REORDER_DONE: {
         const char *key = "B";
         const char *label = "Cancel";
-        char options[32];
+        char options[64];
         if (id == BTN_REORDER_DONE) {
             key = "A";
             label = "Done";
@@ -1860,7 +1884,7 @@ static void draw_transport_button(const App *app, ButtonId id)
             label = "All";
         } else if (id == BTN_SELECT_MENU) {
             key = "START";
-            snprintf(options, sizeof options, "Options (%d)", app->select_count);
+            snprintf(options, sizeof options, T("Options (%d)"), app->select_count);
             label = options;
         }
         float bw = ui_key_badge_width(key);
@@ -1979,11 +2003,17 @@ static void draw_toast(const App *app)
         ui_text_vcenter("SELECT", button.x + button.w * 0.5f, button.y + 15.0f + dy, 13.0f, TEXT_TINY * 0.85f,
                         COL_TEXT_ON_PRIMARY, UI_ALIGN_CENTER, 0.0f);
     }
-    float line_h = ui_line_height(TEXT_SMALL);
-    if (ui_text_width(t->text, TEXT_SMALL) <= text_w)
+    float line_h = ui_line_height(TEXT_SMALL), text_scale = TEXT_SMALL;
+    /* Longer in some languages: a little smaller rather than cut short. */
+    float room = text_w * 1.75f, wide = ui_text_width(t->text, TEXT_SMALL);
+    if (lang_current() != LANG_ENGLISH && wide > room) {
+        text_scale *= fmaxf(room / wide, 0.72f);
+        line_h = ui_line_height(text_scale);
+    }
+    if (wide <= text_w)
         ui_text_vcenter(t->text, text_x, y, h, TEXT_SMALL, COL_TEXT, UI_ALIGN_LEFT, text_w);
     else
-        ui_text_wrapped(t->text, text_x, y + (h - 2.0f * line_h) * 0.5f, TEXT_SMALL, COL_TEXT, text_w, 2,
+        ui_text_wrapped(t->text, text_x, y + (h - 2.0f * line_h) * 0.5f, text_scale, COL_TEXT, text_w, 2,
                         UI_ALIGN_LEFT);
     ui_pop();
 }
@@ -2032,7 +2062,7 @@ static void draw_help(const App *app)
 
 /* ---- Credits ------------------------------------------------------------------------------- */
 
-typedef enum { CREDIT_HEADING, CREDIT_NAME, CREDIT_DETAIL, CREDIT_GAP } CreditKind;
+typedef enum { CREDIT_HEADING, CREDIT_NAME, CREDIT_DETAIL, CREDIT_GAP, CREDIT_POINT, CREDIT_LINE } CreditKind;
 
 typedef struct {
     CreditKind  kind;
@@ -2103,17 +2133,50 @@ static float credit_height(CreditKind kind)
 {
     switch (kind) {
     case CREDIT_HEADING: return 22.0f;
-    case CREDIT_NAME:    return 16.0f;
+    case CREDIT_NAME:
+    case CREDIT_POINT:
+    case CREDIT_LINE:    return 16.0f;
     case CREDIT_DETAIL:  return 15.0f;
     default:             return 10.0f;
     }
 }
 
-float screen_credits_height(void)
+/* What's new: the same window with the changelog's lines. */
+static Changelog s_changes;
+
+static float measure_change(const char *text)
+{
+    return ui_text_measure(text, TEXT_SMALL);
+}
+
+void screen_read_changes(void)
+{
+    if (!s_changes.count)
+        changelog_read(&s_changes, (const char *)changelog_md, changelog_md_size, measure_change,
+                       CREDITS_PANEL.w - 36.0f - 20.0f);
+}
+
+static int window_lines(const App *app)
+{
+    return app->credits_changes ? s_changes.count : CREDIT_COUNT;
+}
+
+static CreditLine window_line(const App *app, int i)
+{
+    static const CreditKind kinds[] = { [CHANGE_VERSION] = CREDIT_HEADING, [CHANGE_TEXT] = CREDIT_LINE,
+                                        [CHANGE_ITEM] = CREDIT_POINT, [CHANGE_MORE] = CREDIT_LINE,
+                                        [CHANGE_GAP] = CREDIT_GAP };
+    if (!app->credits_changes)
+        return k_credits[i];
+    const ChangeLine *l = &s_changes.lines[i];
+    return (CreditLine){ kinds[l->kind], l->kind == CHANGE_GAP ? NULL : l->text };
+}
+
+float screen_credits_height(const App *app)
 {
     float h = 0.0f;
-    for (int i = 0; i < CREDIT_COUNT; i++)
-        h += credit_height(k_credits[i].kind);
+    for (int i = 0; i < window_lines(app); i++)
+        h += credit_height(window_line(app, i).kind);
     return h;
 }
 
@@ -2129,14 +2192,14 @@ static void draw_credits(const App *app)
 
     ui_push(0.0f, 18.0f * (1.0f - e), e);
     ui_panel(panel.x, panel.y, panel.w, panel.h, 12.0f);
-    ui_text("Credits", BOTTOM_W * 0.5f, panel.y + 7.0f, TEXT_HEADING, COL_TEXT, UI_ALIGN_CENTER, 0.0f);
+    ui_text(app->credits_changes ? "What's new" : "Credits", BOTTOM_W * 0.5f, panel.y + 7.0f, TEXT_HEADING, COL_TEXT, UI_ALIGN_CENTER, 0.0f);
     ui_rect(panel.x + 14.0f, CREDITS_VIEW_TOP - 6.0f, panel.w - 28.0f, 1.0f, COL_DIVIDER);
 
     const float top = CREDITS_VIEW_TOP, bottom = CREDITS_VIEW_TOP + CREDITS_VIEW_H, fade = 14.0f;
     const float x = panel.x + 18.0f, w = panel.w - 36.0f;
     float y = top - app->credits_scroll;
-    for (int i = 0; i < CREDIT_COUNT; i++) {
-        const CreditLine *c = &k_credits[i];
+    for (int i = 0; i < window_lines(app); i++) {
+        const CreditLine line = window_line(app, i), *c = &line;
         float h = credit_height(c->kind);
         if (c->text && y + h > top - fade && y < bottom) {
             /* Gone by the time a line reaches the title or the note at the bottom. */
@@ -2145,7 +2208,11 @@ static void draw_credits(const App *app)
                 ui_push(0.0f, 0.0f, a);
                 if (c->kind == CREDIT_HEADING)
                     ui_text(c->text, x, y + 3.0f, TEXT_BODY, COL_PRIMARY_INK, UI_ALIGN_LEFT, w);
-                else if (c->kind == CREDIT_NAME)
+                else if (c->kind == CREDIT_POINT || c->kind == CREDIT_LINE) {
+                    if (c->kind == CREDIT_POINT)
+                        ui_circle(x + 5.0f, y + 8.0f, 2.0f, COL_PRIMARY);
+                    ui_text(c->text, x + 14.0f, y, TEXT_SMALL, COL_TEXT, UI_ALIGN_LEFT, w - 14.0f);
+                } else if (c->kind == CREDIT_NAME)
                     ui_text(c->text, x + 8.0f, y, TEXT_SMALL, COL_TEXT, UI_ALIGN_LEFT, w - 8.0f);
                 else
                     ui_text(c->text, x + 8.0f, y, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_LEFT, w - 8.0f);
@@ -2156,7 +2223,7 @@ static void draw_credits(const App *app)
     }
 
     /* A scroll bar when the list is longer than the window. */
-    float total = screen_credits_height();
+    float total = screen_credits_height(app);
     if (total > CREDITS_VIEW_H) {
         float track_x = panel.x + panel.w - 10.0f;
         float thumb_h = CREDITS_VIEW_H * CREDITS_VIEW_H / total;
@@ -2235,9 +2302,9 @@ static void draw_queue_row(const App *app, int row, float y)
     char detail[PLAYER_TITLE_MAX + 24];
     const char *artist = t->artist[0] ? t->artist : "Unknown artist";
     if (row == 0)
-        snprintf(detail, sizeof detail, "Now playing - %s", artist);
+        snprintf(detail, sizeof detail, T("Now playing - %s"), artist);
     else if (queued)
-        snprintf(detail, sizeof detail, "Queued - %s", artist);
+        snprintf(detail, sizeof detail, T("Queued - %s"), artist);
     else
         snprintf(detail, sizeof detail, "%s", artist);
     ui_text(detail, tx, y + 19.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_LEFT, max_w);
@@ -2333,9 +2400,14 @@ static void draw_segmented(float row_y, const char *first, const char *second, i
     draw_segmented_n(row_y, labels, 2, chosen);
 }
 
+static float s_setting_label_w; /* the label just drawn: its value gets the rest of the row */
+
 static void draw_setting_label(float row_y, const char *label)
 {
-    ui_text_vcenter(label, 18.0f, row_y + 3.0f, 34.0f, TEXT_BODY, COL_TEXT, UI_ALIGN_LEFT, 0.0f);
+    label = T(label);
+    float scale = fit_scale(label, TEXT_BODY, 120.0f);
+    ui_text_vcenter(label, 18.0f, row_y + 3.0f, 34.0f, scale, COL_TEXT, UI_ALIGN_LEFT, 0.0f);
+    s_setting_label_w = ui_text_width(label, scale);
 }
 
 static void draw_setting_value(float row_y, const char *text, bool spinner, unsigned frame)
@@ -2345,7 +2417,9 @@ static void draw_setting_value(float row_y, const char *text, bool spinner, unsi
         ui_spinner(right - 14.0f, row_y + 20.0f, 5.0f, COL_ICON, frame);
     else
         ui_icon_chevron(right - 14.0f, row_y + 20.0f, 8.0f, false, COL_TEXT_MUTED);
-    ui_text_vcenter(text, right - 26.0f, row_y + 3.0f, 34.0f, TEXT_SMALL, COL_TEXT_MUTED, UI_ALIGN_RIGHT, 170.0f);
+    float room = right - 26.0f - 18.0f - s_setting_label_w - 8.0f;
+    ui_text_vcenter(text, right - 26.0f, row_y + 3.0f, 34.0f, fit_scale(T(text), TEXT_SMALL, room), COL_TEXT_MUTED,
+                    UI_ALIGN_RIGHT, room);
 }
 
 /* A category on the first Settings page: a coloured glossy tile with a white sign, its name, and a summary. */
@@ -2391,28 +2465,28 @@ static void draw_setting_category(const App *app, int setting, float row_y)
     const char *title = titles[i];
     ui_text_vcenter(title, 50.0f, row_y + 3.0f, 34.0f, TEXT_BODY, COL_TEXT, UI_ALIGN_LEFT, 0.0f);
 
-    char summary[64];
+    char summary[128];
     switch (i) {
     case 0:
-        snprintf(summary, sizeof summary, "%s, %s", st->theme == THEME_DARK ? "Dark" : "Light",
-                 theme_accent_name(st->accent));
+        snprintf(summary, sizeof summary, "%s, %s", T(st->theme == THEME_DARK ? "Dark" : "Light"),
+                 T(theme_accent_name(st->accent)));
         break;
     case 1:
         if (lib->scanning)
-            snprintf(summary, sizeof summary, "Scanning...");
+            snprintf(summary, sizeof summary, T("Scanning..."));
         else
-            snprintf(summary, sizeof summary, "%d song%s, lyrics", lib->count, lib->count == 1 ? "" : "s");
+            snprintf(summary, sizeof summary, TN("%d song, lyrics", "%d songs, lyrics", lib->count), lib->count);
         break;
     case 2:
-        snprintf(summary, sizeof summary, "%s", st->offline ? "Offline mode is on" : "Computer, another 3DS");
+        snprintf(summary, sizeof summary, "%s", T(st->offline ? "Offline mode is on" : "Computer, another 3DS"));
         break;
     case 3: {
         SaverState saver = settings_saver_state(st);
-        snprintf(summary, sizeof summary, "%s", saver == SAVER_ALL ? "On" : (saver == SAVER_SOME ? "Some on" : "Off"));
+        snprintf(summary, sizeof summary, "%s", T(saver == SAVER_ALL ? "On" : (saver == SAVER_SOME ? "Some on" : "Off")));
         break;
     }
     default:
-        snprintf(summary, sizeof summary, "Buttons, tour, credits");
+        snprintf(summary, sizeof summary, T("Buttons, tour, credits"));
         break;
     }
     const float right = 304.0f;
@@ -2492,6 +2566,17 @@ static void draw_setting_content(const App *app, int setting, float row_y)
         draw_segmented(row_y, "24-hour", "12-hour", st->clock_12h ? 1 : 0);
         break;
 
+    case SETTING_LANGUAGE: {
+        char value[64];
+        if (st->language == LANG_AUTO)
+            snprintf(value, sizeof value, T("Automatic (%s)"), lang_name(lang_current()));
+        else
+            snprintf(value, sizeof value, "%s", lang_name(st->language));
+        draw_setting_label(row_y, "Language");
+        draw_setting_value(row_y, value, false, app->frame);
+        break;
+    }
+
     case SETTING_LIST_STYLE:
         draw_setting_label(row_y, "List rows");
         draw_segmented(row_y, "Compact", "Spaced", st->list_spaced ? 1 : 0);
@@ -2499,26 +2584,26 @@ static void draw_setting_content(const App *app, int setting, float row_y)
 
     case SETTING_LIBRARY: {
         draw_setting_label(row_y, "Music library");
-        char status[64];
+        char status[128];
         if (lib->scanning)
-            snprintf(status, sizeof status, "Scanning... %d found", library_scan_found(lib));
+            snprintf(status, sizeof status, T("Scanning... %d found"), library_scan_found(lib));
         else if (lib->state == LIBRARY_READY)
-            snprintf(status, sizeof status, "%d song%s - Scan again", lib->count, lib->count == 1 ? "" : "s");
+            snprintf(status, sizeof status, TN("%d song - Scan again", "%d songs - Scan again", lib->count), lib->count);
         else
-            snprintf(status, sizeof status, "Scan again");
+            snprintf(status, sizeof status, T("Scan again"));
         draw_setting_value(row_y, status, lib->scanning, app->frame);
         break;
     }
 
     case SETTING_LYRICS: {
         draw_setting_label(row_y, "Lyrics");
-        char status[96];
+        char status[192];
         const typeof(app->lyrics_batch) *b = &app->lyrics_batch;
         if (b->running)
-            snprintf(status, sizeof status, "%d of %d checked, %d found", b->checked, b->count,
+            snprintf(status, sizeof status, T("%d of %d checked, %d found"), b->checked, b->count,
                      b->words + b->lines + b->plain);
         else
-            snprintf(status, sizeof status, st->offline ? "Offline mode is on" : "Download missing lyrics");
+            snprintf(status, sizeof status, T(st->offline ? "Offline mode is on" : "Download missing lyrics"));
         draw_setting_value(row_y, status, b->running, app->frame);
         break;
     }
@@ -2552,6 +2637,11 @@ static void draw_setting_content(const App *app, int setting, float row_y)
 
     case SETTING_UPDATES:
         draw_battery_row(row_y, "Check daily", st->updates);
+        break;
+
+    case SETTING_CHANGES:
+        draw_setting_label(row_y, "What's new");
+        draw_setting_value(row_y, "The changes in each version", false, app->frame);
         break;
 
     case SETTING_CREDITS:
@@ -2731,8 +2821,8 @@ static void draw_transfer(const App *app)
     /* What is happening: an upload with its progress, or whether a browser is connected. */
     float sy = 124.0f;
     if (t->upload_name[0]) {
-        char line[300];
-        snprintf(line, sizeof line, "Receiving %s", t->upload_name);
+        char line[600];
+        snprintf(line, sizeof line, T("Receiving %s"), t->upload_name);
         ui_text(line, 24.0f, sy, TEXT_SMALL, COL_TEXT, UI_ALIGN_LEFT, 272.0f);
         float fraction = t->upload_total > 0 ? (float)t->upload_done / (float)t->upload_total : 0.0f;
         if (fraction > 1.0f)
@@ -2742,12 +2832,12 @@ static void draw_transfer(const App *app)
     } else {
         bool connected = t->browser_connected;
         ui_circle(28.0f, sy + 8.0f, 4.5f, connected ? COL_SUCCESS : COL_TEXT_MUTED);
-        char line[220];
+        char line[440];
         if (t->files_received > 0)
-            snprintf(line, sizeof line, "%s %d file%s received.", connected ? "Connected." : "Waiting.",
-                     t->files_received, t->files_received == 1 ? "" : "s");
+            snprintf(line, sizeof line, TN("%s %d file received.", "%s %d files received.", t->files_received),
+                     T(connected ? "Connected." : "Waiting."), t->files_received);
         else
-            snprintf(line, sizeof line, "%s", connected ? "A browser is connected." : "Waiting for a browser...");
+            snprintf(line, sizeof line, "%s", T(connected ? "A browser is connected." : "Waiting for a browser..."));
         ui_text(line, 38.0f, sy, TEXT_SMALL, COL_TEXT, UI_ALIGN_LEFT, 258.0f);
         if (t->last_event[0] && t->changes > 0)
             ui_text(t->last_event, 38.0f, sy + 15.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_LEFT, 258.0f);
@@ -2772,7 +2862,7 @@ static void format_files(char *out, size_t size, int files, uint64_t bytes)
 {
     char amount[24];
     format_bytes(amount, sizeof amount, bytes);
-    snprintf(out, size, "%d file%s, %s", files, files == 1 ? "" : "s", amount);
+    snprintf(out, size, TN("%d file, %s", "%d files, %s", files), files, amount);
 }
 
 static void draw_share_button(const App *app, ButtonId id, const char *label, const char *key, bool primary)
@@ -2849,11 +2939,11 @@ static void draw_share_scanning(const App *app)
         bool on = i == app->share_pick;
         ui_round_rect(r.x, r.y, r.w, r.h, 7.0f, on ? COL_FOCUS : COL_PANEL_EDGE);
         ui_round_rect(r.x + 2.0f, r.y + 2.0f, r.w - 4.0f, r.h - 4.0f, 5.0f, on ? COL_FOCUS_SOFT : COL_LIST_BG);
-        char line[160], detail[96], files[48];
+        char line[320], detail[96], files[48];
         snprintf(line, sizeof line, "%s: %s", f->name, f->title);
         ui_text(line, r.x + 10.0f, r.y + 3.0f, TEXT_SMALL, COL_TEXT, UI_ALIGN_LEFT, r.w - 20.0f);
         format_files(files, sizeof files, f->files, f->total);
-        snprintf(detail, sizeof detail, "%s \xC2\xB7 %s \xC2\xB7 code %04u", share_kind_word(f->kind), files,
+        snprintf(detail, sizeof detail, T("%s \xC2\xB7 %s \xC2\xB7 code %04u"), share_kind_word(f->kind), files,
                  f->code % 10000u);
         ui_text(detail, r.x + 10.0f, r.y + 16.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_LEFT, r.w - 20.0f);
     }
@@ -2915,7 +3005,7 @@ static void draw_share(const App *app)
         ui_text(l->title, cx, 42.0f, TEXT_HEADING, COL_PRIMARY_INK, UI_ALIGN_CENTER, 290.0f);
         format_files(files, sizeof files, l->files, l->total);
         snprintf(line, sizeof line, "%s \xC2\xB7 %s%s", share_kind_word(l->kind), files,
-                 l->too_many ? " (the first 4000)" : "");
+                 T(l->too_many ? " (the first 4000)" : ""));
         ui_text(line, cx, 62.0f, TEXT_SMALL, COL_TEXT_MUTED, UI_ALIGN_CENTER, 290.0f);
         draw_share_code(l->code, cx, 80.0f);
         ui_text_wrapped(l->medium == LINK_MEDIUM_WIFI
@@ -2929,11 +3019,11 @@ static void draw_share(const App *app)
     case SHARE_VIEW_CONNECTING:
     case SHARE_VIEW_WAITING:
         if (v == SHARE_VIEW_CONNECTING)
-            snprintf(line, sizeof line, "Connecting to %s", peer);
+            snprintf(line, sizeof line, T("Connecting to %s"), peer);
         else if (l->sending)
-            snprintf(line, sizeof line, "%s is looking at it", peer);
+            snprintf(line, sizeof line, T("%s is looking at it"), peer);
         else
-            snprintf(line, sizeof line, "Getting the list from %s", peer);
+            snprintf(line, sizeof line, T("Getting the list from %s"), peer);
         ui_text(line, cx, 50.0f, TEXT_HEADING, COL_TEXT, UI_ALIGN_CENTER, 290.0f);
         ui_text(l->title, cx, 72.0f, TEXT_SMALL, COL_PRIMARY_INK, UI_ALIGN_CENTER, 290.0f);
         draw_share_dots(app, cx, 100.0f);
@@ -2944,7 +3034,7 @@ static void draw_share(const App *app)
         return;
 
     case SHARE_VIEW_OFFER: {
-        snprintf(line, sizeof line, "%s wants to send you:", peer);
+        snprintf(line, sizeof line, T("%s wants to send you:"), peer);
         ui_text(line, cx, 42.0f, TEXT_SMALL, COL_TEXT_MUTED, UI_ALIGN_CENTER, 290.0f);
         ui_text(l->title, cx, 58.0f, TEXT_HEADING, COL_PRIMARY_INK, UI_ALIGN_CENTER, 290.0f);
         format_files(files, sizeof files, p->files, p->total);
@@ -2962,12 +3052,12 @@ static void draw_share(const App *app)
     }
 
     case SHARE_VIEW_MOVING: {
-        snprintf(line, sizeof line, l->sending ? "Sending to %s" : "Receiving from %s", peer);
+        snprintf(line, sizeof line, T(l->sending ? "Sending to %s" : "Receiving from %s"), peer);
         ui_text(line, cx, 42.0f, TEXT_SMALL, COL_TEXT_MUTED, UI_ALIGN_CENTER, 290.0f);
         ui_text(l->title, cx, 58.0f, TEXT_HEADING, COL_PRIMARY_INK, UI_ALIGN_CENTER, 290.0f);
         if (p->current[0]) {
             const char *name = strrchr(p->current, '/');
-            snprintf(line, sizeof line, "%d of %d: %s", p->files_done + 1 > p->files ? p->files : p->files_done + 1,
+            snprintf(line, sizeof line, T("%d of %d: %s"), p->files_done + 1 > p->files ? p->files : p->files_done + 1,
                      p->files, name ? name + 1 : p->current);
             ui_text(line, 24.0f, 82.0f, TEXT_SMALL, COL_TEXT, UI_ALIGN_LEFT, 272.0f);
         }
@@ -2979,16 +3069,16 @@ static void draw_share(const App *app)
         char done[24], total[24];
         format_bytes(done, sizeof done, p->done);
         format_bytes(total, sizeof total, p->total);
-        int n = snprintf(line, sizeof line, "%s of %s", done, total);
+        int n = snprintf(line, sizeof line, T("%s of %s"), done, total);
         if (app->share_speed > 1.0f && n > 0 && (size_t)n < sizeof line) {
             char speed[24];
             format_bytes(speed, sizeof speed, (uint64_t)app->share_speed);
             float left = (float)(p->total > p->done ? p->total - p->done : 0) / app->share_speed;
             if (left >= 90.0f)
-                snprintf(line + n, sizeof line - (size_t)n, " \xC2\xB7 %s/s \xC2\xB7 about %d min left", speed,
+                snprintf(line + n, sizeof line - (size_t)n, T(" \xC2\xB7 %s/s \xC2\xB7 about %d min left"), speed,
                          (int)(left / 60.0f + 0.5f));
             else
-                snprintf(line + n, sizeof line - (size_t)n, " \xC2\xB7 %s/s \xC2\xB7 under a minute left", speed);
+                snprintf(line + n, sizeof line - (size_t)n, T(" \xC2\xB7 %s/s \xC2\xB7 under a minute left"), speed);
         }
         ui_text(line, cx, 116.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_CENTER, 290.0f);
         ui_text("You can keep listening while it goes.", cx, 136.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_CENTER,
@@ -2999,19 +3089,19 @@ static void draw_share(const App *app)
 
     case SHARE_VIEW_DONE: {
         ui_icon_check(cx, 56.0f, 18.0f, COL_SUCCESS);
-        snprintf(line, sizeof line, l->sending ? "Sent to %s" : "Received from %s", peer);
+        snprintf(line, sizeof line, T(l->sending ? "Sent to %s" : "Received from %s"), peer);
         ui_text(line, cx, 70.0f, TEXT_HEADING, COL_TEXT, UI_ALIGN_CENTER, 290.0f);
         int fresh = p->files_done - p->files_skipped;
         if (l->sending)
-            snprintf(line, sizeof line, "%s: %d file%s.", l->title, p->files, p->files == 1 ? "" : "s");
+            snprintf(line, sizeof line, TN("%s: %d file.", "%s: %d files.", p->files), l->title, p->files);
         else if (p->files_skipped > 0)
-            snprintf(line, sizeof line, "%d new file%s in your Music folder (%d %s already there).", fresh,
-                     fresh == 1 ? "" : "s", p->files_skipped, p->files_skipped == 1 ? "was" : "were");
+            snprintf(line, sizeof line, T("New files in your Music folder: %d. Already there: %d."), fresh,
+                     p->files_skipped);
         else
-            snprintf(line, sizeof line, "%d new file%s in your Music folder.", fresh, fresh == 1 ? "" : "s");
+            snprintf(line, sizeof line, TN("%d new file in your Music folder.", "%d new files in your Music folder.", fresh), fresh);
         int lines = ui_text_wrapped(line, cx, 92.0f, TEXT_SMALL, COL_TEXT_MUTED, 280.0f, 2, UI_ALIGN_CENTER);
         if (!l->sending && app->share_playlist[0]) {
-            snprintf(line, sizeof line, "The playlist \"%s\" is in your playlists.", app->share_playlist);
+            snprintf(line, sizeof line, T("The playlist \"%s\" is in your playlists."), app->share_playlist);
             ui_text_wrapped(line, cx, 92.0f + 14.0f * (float)(lines > 0 ? lines : 1), TEXT_SMALL, COL_TEXT_MUTED,
                             280.0f, 2, UI_ALIGN_CENTER);
         }
@@ -3024,7 +3114,7 @@ static void draw_share(const App *app)
         bool kept = !l->sending && p->files_done > p->files_skipped;
         switch (v) {
         case SHARE_VIEW_DECLINED:
-            snprintf(line, sizeof line, l->sending ? "%s said no thanks" : "You said no thanks", peer);
+            snprintf(line, sizeof line, T(l->sending ? "%s said no thanks" : "You said no thanks"), peer);
             title = line;
             break;
         case SHARE_VIEW_STOPPED:
@@ -3037,7 +3127,7 @@ static void draw_share(const App *app)
             break;
         default:
             title = "Local share didn't work";
-            detail = app_share_error(app);
+            detail = T(app_share_error(app));
             break;
         }
         if (v == SHARE_VIEW_FAILED)
@@ -3115,6 +3205,10 @@ static void draw_bottom_screen(const App *app)
     if (a->menu > 0.001f)
         draw_menu(app);
     panel_draw(app);
+    if (app->recap.anim > 0.001f) {
+        recap_draw_bottom(app);
+        draw_toast(app);
+    }
     if (a->help > 0.001f)
         draw_help(app);
     if (a->credits > 0.001f)
@@ -3133,6 +3227,8 @@ void screen_draw_top(const App *app)
     if (!splash_covers(app)) {
         if (app->anim.welcome < 0.999f)
             draw_top_screen(app);
+        if (app->recap.anim > 0.001f)
+            recap_draw_top(app);
         if (app->show_perf)
             draw_perf(app);
         if (app->anim.welcome > 0.001f)

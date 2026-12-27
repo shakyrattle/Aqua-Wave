@@ -6,6 +6,7 @@
 #include "net.h"
 #include "theme.h"
 #include "ui.h"
+#include "lang.h"
 
 static float ease_out(float t)
 {
@@ -277,13 +278,13 @@ static void page_done(const App *app)
     ui_icon_check(BOTTOM_W * 0.5f, 73.0f, 26.0f, COL_WHITE);
     ui_text("All set!", BOTTOM_W * 0.5f, 100.0f, TEXT_HEADING, COL_TEXT, UI_ALIGN_CENTER, 0.0f);
     const Library *lib = &app->library;
-    char line[96];
+    char line[192];
     if (lib->scanning)
-        snprintf(line, sizeof line, "Looking for songs... %d found so far.", library_scan_found(lib));
+        snprintf(line, sizeof line, T("Looking for songs... %d found so far."), library_scan_found(lib));
     else if (lib->state == LIBRARY_READY && lib->count > 0)
-        snprintf(line, sizeof line, "%d song%s ready to play.", lib->count, lib->count == 1 ? "" : "s");
+        snprintf(line, sizeof line, TN("%d song ready to play.", "%d songs ready to play.", lib->count), lib->count);
     else
-        snprintf(line, sizeof line, "No songs yet: add some from a computer, or put them in the Music folder.");
+        snprintf(line, sizeof line, T("No songs yet: add some from a computer, or put them in the Music folder."));
     ui_text_wrapped(line, BOTTOM_W * 0.5f, 126.0f, TEXT_SMALL, COL_TEXT, 270.0f, 2, UI_ALIGN_CENTER);
     if (app->welcome_lyrics)
         ui_text("Lyrics will download in the background.", BOTTOM_W * 0.5f, 160.0f, TEXT_TINY, COL_TEXT_MUTED,
@@ -304,8 +305,8 @@ void welcome_draw_bottom(const App *app)
     ui_ellipse(-60.0f, 150.0f, 440.0f, 140.0f, COL_DECOR_SOFT);
 
     /* The top strip: where you are, and Skip. */
-    char where[32];
-    snprintf(where, sizeof where, "Welcome  %d / %d", (int)step + 1, (int)WELCOME_COUNT);
+    char where[64];
+    snprintf(where, sizeof where, T("Welcome  %d / %d"), (int)step + 1, (int)WELCOME_COUNT);
     ui_text_vcenter(where, 12.0f, 4.0f, 24.0f, TEXT_SMALL, COL_TEXT_MUTED, UI_ALIGN_LEFT, 0.0f);
     if (step < WELCOME_DONE) {
         UiRect s = WELCOME_SKIP_RECT;

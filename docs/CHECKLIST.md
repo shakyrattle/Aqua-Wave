@@ -158,5 +158,9 @@ Status: everything here is implemented and confirmed working in testing.
 - [ ] Home Menu version (`make cia`): icon, banner with sound, and updating itself. (Installing it and the HOME button are confirmed; the rest not yet tested on a 3DS.)
 - [x] Visualizer themes from the SD card ([the guide](THEMES.md), and the example in `themes/fireflies/`): layers, formulas that follow the music, particles, pictures. (Confirmed.) Four visualizers that used other people's characters and textures left the app.
 - [x] Installing from the 3DS with a QR code (3dsDL or FBI), in the README and the release notes. (Confirmed with version 1.0.0.)
-- [ ] New versions from the app's GitHub releases: Settings > Help & about > Update, and Check daily, which says when one is out. (Finding the newest version is confirmed with 1.0.0; downloading, installing and restarting can only be tested with the next version.)
+- [x] New versions from the app's GitHub releases: Settings > Help & about > Update, and Check daily, which says when one is out. (Confirmed: 1.0.0 found, downloaded and installed 1.1.0.)
+- [ ] What's new in Settings > Help & about: the changelog, built into the app. (Built, not yet tested on a 3DS.)
+- [ ] Your year in music: a recap from the Most played window, with months, top songs, artists and albums, and a playlist of them. (Built, not yet tested on a 3DS.)
+- [ ] Stereoscopic 3D on the upper screen: Now Playing, lyrics, the recap, the visualizers, and `depth` in themes. (Built, not yet tested on a 3DS: its speed and comfort can only be judged there.)
+- [ ] French, Spanish, German, Italian and Japanese, following the console's language, with a Language setting. (Built and previewed on the computer; not yet tested on a 3DS, nor read by native speakers.)
 - [x] Let a user connect to the app from a computer's web browser over a local connection to organize the music folder and transfer songs directly to the SD card. (Settings > Connections > Computer: an address and a 4-digit code on the 3DS; the page uploads songs and folders, makes, renames, moves and deletes, and downloads.)

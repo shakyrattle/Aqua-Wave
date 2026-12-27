@@ -20,7 +20,7 @@ BUILD           := build
 SOURCES         := source
 
 # The app's version, as its GitHub release is tagged (v1.0.0): raise it for every release (docs/BUILDING.md).
-VERSION         := 1.1.0
+VERSION         := 1.2.0
 
 APP_TITLE       := Aqua Wave
 APP_DESCRIPTION := Music player for the SD card's Music folder
@@ -91,7 +91,9 @@ MONO_FONT       := assets/fonts/VeraMono.ttf
 MARKER_FONT     := assets/fonts/PermanentMarker-Regular.ttf
 # A plain bold font for themes from the SD card (Droid Sans Bold), the characters in cute-chars.txt.
 SANS_FONT        := assets/fonts/DroidSans-Bold.ttf
-OFILES          := $(CFILES:$(SOURCES)/%.c=$(BUILD)/%.o) $(BUILD)/index_html.o $(ASSET_OBJS) $(BUILD)/cute_font_gz.o \
+# The languages in lang/ besides English, which is in the code.
+LANGUAGES       := fr es de it ja
+OFILES          := $(CFILES:$(SOURCES)/%.c=$(BUILD)/%.o) $(BUILD)/index_html.o $(BUILD)/changelog_md.o $(LANGUAGES:%=$(BUILD)/lang_%_txt.o) $(ASSET_OBJS) $(BUILD)/cute_font_gz.o \
                    $(BUILD)/mono_font_gz.o $(BUILD)/marker_font_gz.o $(BUILD)/sans_font_gz.o \
                    $(FDK_OBJS)
 WEB_PAGE        := web/index.html
@@ -100,13 +102,13 @@ WEB_PAGE        := web/index.html
 HOST_CC         ?= cc
 HOST_CXX        ?= c++
 TEST_SANITIZE   ?= -fsanitize=address,undefined
-TEST_SOURCES    := tests/test_main.c tests/test_media.c tests/test_web.c tests/test_share.c tests/test_search.c tests/test_stats.c tests/test_sound.c tests/test_update.c tests/test_vistheme.c $(SOURCES)/formats.c $(SOURCES)/textutil.c \
+TEST_SOURCES    := tests/test_main.c tests/test_media.c tests/test_web.c tests/test_share.c tests/test_search.c tests/test_stats.c tests/test_year.c tests/test_lang.c tests/test_sound.c tests/test_update.c tests/test_vistheme.c $(SOURCES)/formats.c $(SOURCES)/textutil.c \
                    $(SOURCES)/listview.c $(SOURCES)/browser.c $(SOURCES)/player.c \
                    $(SOURCES)/theme.c $(SOURCES)/settings.c $(SOURCES)/tags.c \
                    $(SOURCES)/decoder.c $(SOURCES)/library.c $(SOURCES)/playlist.c \
                    $(SOURCES)/session.c $(SOURCES)/tagwrite.c \
                    $(SOURCES)/webserver.c $(SOURCES)/cover.c $(SOURCES)/zipstream.c $(SOURCES)/lyrics.c $(SOURCES)/lrclib.c $(SOURCES)/spectrum.c \
-                   $(SOURCES)/blocks.c $(SOURCES)/vistheme.c $(SOURCES)/share.c $(SOURCES)/search.c $(SOURCES)/stats.c $(SOURCES)/sound.c $(SOURCES)/effects.c $(SOURCES)/update.c $(SOURCES)/covercache.c $(SOURCES)/oggopus.c $(SOURCES)/mp4.c $(SOURCES)/m4a.c
+                   $(SOURCES)/blocks.c $(SOURCES)/vistheme.c $(SOURCES)/share.c $(SOURCES)/search.c $(SOURCES)/stats.c $(SOURCES)/year.c $(SOURCES)/sound.c $(SOURCES)/effects.c $(SOURCES)/update.c $(SOURCES)/changelog.c $(SOURCES)/lang.c $(SOURCES)/covercache.c $(SOURCES)/oggopus.c $(SOURCES)/mp4.c $(SOURCES)/m4a.c
 # Third-party decoders: built separately, without warnings (not our code) and without UBSan noise.
 TEST_CODECS     := $(SOURCES)/codec_mp3.c $(SOURCES)/codec_flac.c $(SOURCES)/codec_vorbis.c $(SOURCES)/codec_image.c
 TEST_CODEC_OBJS := $(TEST_CODECS:$(SOURCES)/%.c=$(BUILD)/host/%.o)
@@ -121,7 +123,7 @@ HOST_CODECS     += -DHAVE_AAC $(FDK_INCLUDES:-I%=-isystem %)
 TEST_CODEC_OBJS += $(patsubst %.cpp,$(BUILD)/host/fdk/%.o,$(notdir $(FDK_FILES)))
 endif
 
-.PHONY: FORCE all cia clean release send update test check-toolchain
+.PHONY: FORCE all cia clean release send update test check-toolchain lang
 .SECONDARY: # keep the files made on the way (fonts, pictures as source), so nothing is made twice
 
 all: $(TARGET).3dsx
@@ -169,6 +171,30 @@ $(BUILD)/index_html.o: $(BUILD)/index_html.s
 
 $(BUILD)/transfer.o: $(BUILD)/index_html.h
 $(BUILD)/transfer.o: CFLAGS += -I$(BUILD)
+
+# What is new in each version, for Settings > Help & about > What's new.
+$(BUILD)/changelog_md.s $(BUILD)/changelog_md.h: CHANGELOG.md | check-toolchain $(BUILD)
+	@echo "  BIN2S $<"
+	@cp $< $(BUILD)/changelog.md
+	@$(DKP_TOOLS)/bin2s -a 4 -H $(BUILD)/changelog_md.h $(BUILD)/changelog.md > $(BUILD)/changelog_md.s
+
+$(BUILD)/changelog_md.o: $(BUILD)/changelog_md.s
+	@$(CC) -x assembler-with-cpp $(ARCH) -c $< -o $@
+
+$(BUILD)/screens.o: $(BUILD)/changelog_md.h
+$(BUILD)/screens.o: CFLAGS += -I$(BUILD)
+
+# The app's text in other languages (lang/README.md).
+$(BUILD)/lang_%_txt.s $(BUILD)/lang_%_txt.h: lang/%.txt | check-toolchain $(BUILD)
+	@echo "  BIN2S $<"
+	@cp $< $(BUILD)/lang_$*.txt
+	@$(DKP_TOOLS)/bin2s -a 4 -H $(BUILD)/lang_$*_txt.h $(BUILD)/lang_$*.txt > $(BUILD)/lang_$*_txt.s
+
+$(BUILD)/lang_%_txt.o: $(BUILD)/lang_%_txt.s
+	@$(CC) -x assembler-with-cpp $(ARCH) -c $< -o $@
+
+$(BUILD)/app.o: $(LANGUAGES:%=$(BUILD)/lang_%_txt.h)
+$(BUILD)/app.o: CFLAGS += -I$(BUILD)
 
 $(BUILD)/%_png.s $(BUILD)/%_png.h: assets/%.png | check-toolchain $(BUILD)
 	@echo "  BIN2S $<"
@@ -290,6 +316,10 @@ test: $(TEST_CODEC_OBJS) | $(BUILD)
 	$(HOST_CC) -std=gnu11 -g -O1 -Wall -Wextra -Werror $(TEST_SANITIZE) $(HOST_CODECS) -I$(SOURCES) \
 		$(TEST_SOURCES) $(TEST_CODEC_OBJS) $(HOST_OPUS) -lm -lpthread -o $(BUILD)/host/run_tests
 	./$(BUILD)/host/run_tests
+
+# The translations in lang/ against the code.
+lang:
+	@python3 tools/check_lang.py
 
 clean:
 	rm -rf $(BUILD) $(TARGET).3dsx $(TARGET).cia

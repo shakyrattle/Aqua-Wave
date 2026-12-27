@@ -12,6 +12,7 @@
 #include "theme.h"
 #include "ui.h"
 #include "worker.h"
+#include "lang.h"
 
 #define PANEL      ((UiRect){ 6.0f, 5.0f, 308.0f, 230.0f })
 #define CLOSE_RECT ((UiRect){ 276.0f, 9.0f, 32.0f, 26.0f })
@@ -49,7 +50,7 @@ static int row_count(PanelKind kind)
 static int col_count(PanelKind kind, int row)
 {
     if (kind == PANEL_STATS)
-        return row == 0 ? STATS_TAB_COUNT : 1; /* the tabs, then Full list */
+        return row == 0 ? STATS_TAB_COUNT : 2; /* the tabs, then Your year and Full list */
     if (kind == PANEL_UPDATE)
         return 1;
     if (kind == PANEL_EQUALIZER)
@@ -88,7 +89,7 @@ static UiRect control_rect(PanelKind kind, int row, int col)
     int cols = col_count(kind, row);
     if (kind == PANEL_STATS)
         return row == 0 ? across(LEFT, WIDE, 80.0f, 25.0f, col, cols, 0.0f)
-                        : (UiRect){ LEFT + WIDE - 104.0f, 208.0f, 104.0f, 23.0f };
+                        : across(LEFT, WIDE, 208.0f, 23.0f, col, cols, 8.0f);
     if (kind == PANEL_UPDATE)
         return (UiRect){ 80.0f, 192.0f, 160.0f, 32.0f };
     if (kind == PANEL_EQUALIZER) {
@@ -236,7 +237,12 @@ static void press(App *app, int row, int col, bool tapped)
     if (p->open == PANEL_UPDATE) {
         press_update(app);
     } else if (p->open == PANEL_STATS && row == 1) {
-        app_open_most_played(app);
+        if (col == 1) {
+            app_open_most_played(app);
+        } else {
+            panel_close(app);
+            recap_open(app);
+        }
     } else if (is_choice(p->open, row)) {
         choose(app, row, tapped ? col : (chosen(app, p->open, row) + 1) % col_count(p->open, row));
     } else if (is_slider(p->open, row)) {
@@ -390,6 +396,10 @@ void panel_animate(App *app)
 void panel_keys(App *app, const AppInput *in)
 {
     Panels *p = &app->panel;
+    if (p->open == PANEL_STATS && (in->down & KEY_SELECT)) {
+        press(app, 1, 0, true);
+        return;
+    }
     if (in->down & (KEY_B | KEY_START | KEY_SELECT)) {
         panel_close(app);
         return;
@@ -645,9 +655,9 @@ static void format_listened(char *out, size_t size, long long seconds)
     if (seconds < 60)
         snprintf(out, size, "%d s", (int)seconds);
     else if (seconds < 3600)
-        snprintf(out, size, "%d min", (int)(seconds / 60));
+        snprintf(out, size, T("%d min"), (int)(seconds / 60));
     else
-        snprintf(out, size, "%d h %d min", (int)(seconds / 3600), (int)(seconds / 60 % 60));
+        snprintf(out, size, T("%d h %d min"), (int)(seconds / 3600), (int)(seconds / 60 % 60));
 }
 
 static void format_date(char *out, size_t size, long long when)
@@ -657,9 +667,9 @@ static void format_date(char *out, size_t size, long long when)
     time_t t = (time_t)when;
     struct tm *tm = when > 0 ? localtime(&t) : NULL;
     if (tm && tm->tm_mon >= 0 && tm->tm_mon < 12)
-        snprintf(out, size, "%d %s %d", tm->tm_mday, months[tm->tm_mon], tm->tm_year + 1900);
+        snprintf(out, size, "%d %s %d", tm->tm_mday, T(months[tm->tm_mon]), tm->tm_year + 1900);
     else
-        snprintf(out, size, "Unknown");
+        snprintf(out, size, T("Unknown"));
 }
 
 static void draw_stats(const App *app)
@@ -670,11 +680,12 @@ static void draw_stats(const App *app)
     format_listened(values[0], sizeof values[0], p->totals.listened);
     snprintf(values[1], sizeof values[1], "%d", p->totals.plays);
     snprintf(values[2], sizeof values[2], "%d", p->totals.songs);
-    char since[48] = "Listening time";
+    char since[96];
+    snprintf(since, sizeof since, "%s", T("Listening time"));
     if (app->stats.since > 0) {
-        char date[24];
+        char date[48];
         format_date(date, sizeof date, app->stats.since);
-        snprintf(since, sizeof since, "Since %s", date);
+        snprintf(since, sizeof since, T("Since %s"), date);
     }
     const char *captions[3] = { since, p->totals.plays == 1 ? "Play" : "Plays",
                                 p->totals.songs == 1 ? "Different song" : "Different songs" };
@@ -688,8 +699,8 @@ static void draw_stats(const App *app)
     }
     draw_choices(app, PANEL_STATS, 0, k_tabs);
     /* The playlist as a list, where each song has its options and several can be chosen. */
-    draw_button(app, PANEL_STATS, 1, 0, "Full list (Y)", false);
-    ui_text("A plays, Left/Right changes list", LEFT, 212.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_LEFT, WIDE - 112.0f);
+    draw_button(app, PANEL_STATS, 1, 0, "Your year (SELECT)", false);
+    draw_button(app, PANEL_STATS, 1, 1, "Full list (Y)", false);
 
     int count = p->top_count[p->tab];
     if (count == 0) {
@@ -772,12 +783,12 @@ static void draw_details(const App *app)
     const LibraryTrack *t = &app->library.tracks[track];
     const FileFacts *f = &p->facts;
     const char *waiting = p->facts_ready ? "Unknown" : "...";
-    char value[128], extra[48];
+    char value[256], extra[48];
     int row = 0;
     draw_fact(&row, "Artist", t->artist[0] ? t->artist : "Unknown Artist");
-    text_copy(value, sizeof value - 24, t->album[0] ? t->album : "Unknown");
+    text_copy(value, sizeof value - 24, T(t->album[0] ? t->album : "Unknown"));
     if (t->track > 0)
-        snprintf(value + strlen(value), 24, " (track %d)", t->track);
+        snprintf(value + strlen(value), 24, T(" (track %d)"), t->track);
     draw_fact(&row, "Album", value);
 
     bool known = p->facts_ready && f->ok && f->info.sample_rate > 0;
@@ -801,7 +812,7 @@ static void draw_details(const App *app)
     draw_fact(&row, "Format", value);
 
     if (seconds >= 1.0 && f->size > 0)
-        snprintf(value, sizeof value, "About %d kbps", (int)((double)f->size * 8.0 / seconds / 1000.0 + 0.5));
+        snprintf(value, sizeof value, T("About %d kbps"), (int)((double)f->size * 8.0 / seconds / 1000.0 + 0.5));
     else
         snprintf(value, sizeof value, "%s", waiting);
     draw_fact(&row, "Bitrate", value);
@@ -815,15 +826,15 @@ static void draw_details(const App *app)
     const SongStat *s = stats_find(&app->stats, t->path);
     if (s && s->plays > 0) {
         format_date(extra, sizeof extra, s->last_played);
-        snprintf(value, sizeof value, "%d time%s, last on %s", s->plays, s->plays == 1 ? "" : "s", extra);
+        snprintf(value, sizeof value, TN("%d time, last on %s", "%d times, last on %s", s->plays), s->plays, extra);
     } else {
-        snprintf(value, sizeof value, "Not yet");
+        snprintf(value, sizeof value, T("Not yet"));
     }
     draw_fact(&row, "Played", value);
     if (s && s->listened > 0)
         format_listened(value, sizeof value, s->listened);
     else
-        snprintf(value, sizeof value, "Nothing yet");
+        snprintf(value, sizeof value, T("Nothing yet"));
     draw_fact(&row, "Listened", value);
     format_date(value, sizeof value, t->added);
     draw_fact(&row, "Added", value);
@@ -836,61 +847,61 @@ static void draw_update(const App *app)
     const UpdaterStatus *u = &app->panel.update;
     const float cx = BOTTOM_W * 0.5f;
     const bool github = u->source == UPDATER_GITHUB;
-    char title[96] = "", body[256] = "";
+    char title[192] = "", body[256] = "";
     switch (u->state) {
     case UPDATER_LOOKING:
-        snprintf(title, sizeof title, github ? "Looking for a new version..." : "Looking for the computer...");
+        snprintf(title, sizeof title, T(github ? "Looking for a new version..." : "Looking for the computer..."));
         if (!github)
-            snprintf(body, sizeof body, "On the computer, run \"make update\" in the project's folder. Both must be on the "
-                     "same Wi-Fi network.");
+            snprintf(body, sizeof body, T("On the computer, run \"make update\" in the project's folder. Both must be on the "
+                     "same Wi-Fi network."));
         break;
     case UPDATER_NOT_FOUND:
-        snprintf(title, sizeof title, github ? "No new version found" : "No computer found");
-        snprintf(body, sizeof body, "%s", github ? u->error :
+        snprintf(title, sizeof title, T(github ? "No new version found" : "No computer found"));
+        snprintf(body, sizeof body, "%s", T(github ? u->error :
                  "Is \"make update\" running, and on the same Wi-Fi network? If the computer asks, allow Python to accept "
-                 "connections.");
+                 "connections."));
         break;
     case UPDATER_NO_WIFI:
-        snprintf(title, sizeof title, "No Wi-Fi");
-        snprintf(body, sizeof body, "Connect the 3DS to a network in the System Settings, then look again.");
+        snprintf(title, sizeof title, T("No Wi-Fi"));
+        snprintf(body, sizeof body, T("Connect the 3DS to a network in the System Settings, then look again."));
         break;
     case UPDATER_NO_HTTPS:
-        snprintf(title, sizeof title, "Can't reach GitHub");
-        snprintf(body, sizeof body, "This copy of Aqua Wave was built without HTTPS, so it only updates from a computer.");
+        snprintf(title, sizeof title, T("Can't reach GitHub"));
+        snprintf(body, sizeof body, T("This copy of Aqua Wave was built without HTTPS, so it only updates from a computer."));
         break;
     case UPDATER_FOUND:
         if (github && u->same) {
-            snprintf(title, sizeof title, "You have the newest version");
-            snprintf(body, sizeof body, "The newest on GitHub is %s.", u->offer.version);
+            snprintf(title, sizeof title, T("You have the newest version"));
+            snprintf(body, sizeof body, T("The newest on GitHub is %s."), u->offer.version);
         } else if (u->missing) {
-            snprintf(title, sizeof title, "Nothing for this version");
-            snprintf(body, sizeof body, "%s has a new build, but not as a %s file.", github ? "GitHub" : u->offer.computer,
+            snprintf(title, sizeof title, T("Nothing for this version"));
+            snprintf(body, sizeof body, T("%s has a new build, but not as a %s file."), T(github ? "GitHub" : u->offer.computer),
                      updater_is_title() ? ".cia" : ".3dsx");
         } else {
             const double mb = (double)u->offer.size[updater_is_title() ? UPDATE_CIA : UPDATE_3DSX] / 1048576.0;
             if (github)
-                snprintf(title, sizeof title, "Version %s is ready", u->offer.version);
+                snprintf(title, sizeof title, T("Version %s is ready"), u->offer.version);
             else
-                snprintf(title, sizeof title, u->same ? "You have the newest build" : "A new build is ready");
+                snprintf(title, sizeof title, T(u->same ? "You have the newest build" : "A new build is ready"));
             if (github)
-                snprintf(body, sizeof body, "%.1f MB to download. Your songs, playlists and settings stay as they are. "
-                         "Aqua Wave starts again by itself afterwards.", mb);
+                snprintf(body, sizeof body, T("%.1f MB to download. Your songs, playlists and settings stay as they are. "
+                         "Aqua Wave starts again by itself afterwards."), mb);
             else
-                snprintf(body, sizeof body, "From %s, made on %s (%.1f MB).%s", u->offer.computer, u->offer.build, mb,
-                         u->same ? "" : " Aqua Wave starts again by itself afterwards.");
+                snprintf(body, sizeof body, T("From %s, made on %s (%.1f MB).%s"), u->offer.computer, u->offer.build, mb,
+                         T(u->same ? "" : " Aqua Wave starts again by itself afterwards."));
         }
         break;
     case UPDATER_GETTING:
-        snprintf(title, sizeof title, "Installing... %d%%", (int)(u->progress * 100.0f));
-        snprintf(body, sizeof body, "Keep the 3DS on. B stops it, and nothing changes.");
+        snprintf(title, sizeof title, T("Installing... %d%%"), (int)(u->progress * 100.0f));
+        snprintf(body, sizeof body, T("Keep the 3DS on. B stops it, and nothing changes."));
         break;
     case UPDATER_DONE:
-        snprintf(title, sizeof title, "Installed!");
-        snprintf(body, sizeof body, "Starting again... If the Homebrew Launcher opens instead, start Aqua Wave from there.");
+        snprintf(title, sizeof title, T("Installed!"));
+        snprintf(body, sizeof body, T("Starting again... If the Homebrew Launcher opens instead, start Aqua Wave from there."));
         break;
     case UPDATER_FAILED:
-        snprintf(title, sizeof title, "That didn't work");
-        snprintf(body, sizeof body, "%s Nothing was changed.", u->error);
+        snprintf(title, sizeof title, T("That didn't work"));
+        snprintf(body, sizeof body, T("%s Nothing was changed."), T(u->error));
         break;
     default:
         break;
@@ -912,8 +923,8 @@ static void draw_update(const App *app)
     }
     ui_text_wrapped(body, cx, u->state == UPDATER_GETTING ? 126.0f : 104.0f, TEXT_SMALL, COL_TEXT_MUTED, 270.0f, 4,
                     UI_ALIGN_CENTER);
-    char mine[64];
-    snprintf(mine, sizeof mine, "This is version %s, made on %s", app_version, app_build_id);
+    char mine[128];
+    snprintf(mine, sizeof mine, T("This is version %s, made on %s"), app_version, app_build_id);
     ui_text(mine, cx, 172.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_CENTER, WIDE);
     const char *action = update_action(u);
     if (action)

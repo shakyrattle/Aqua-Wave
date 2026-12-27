@@ -66,6 +66,7 @@ typedef struct {
     int       equalizer;   /* EqPreset (sound.h) */
     int8_t    eq_levels[EQ_BANDS]; /* EQ_CUSTOM: decibels for each band */
     int       seek_step;   /* seconds Left/Right jump on the time bar (one of k_seek_steps) */
+    int       language;    /* a Language (lang.h); LANG_AUTO follows the console */
     bool      clock_12h;   /* the clock as 2:05 PM rather than 14:05 */
     bool      list_spaced; /* library rows taller and easier to touch (Spaced) instead of Compact */
     int       visualizer;  /* Visualizer: what the upper screen shows while music plays */

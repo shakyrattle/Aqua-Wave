@@ -1,4 +1,5 @@
 #include "formats.h"
+#include "lang.h"
 
 #include <stddef.h>
 #include <string.h>
@@ -88,7 +89,7 @@ bool format_is_planned(AudioFormat format)
 const char *format_list(bool or_last)
 {
 #ifdef HAVE_AAC
-    return or_last ? "MP3, WAV, FLAC, Ogg" WITH_OPUS " or M4A" : "MP3, WAV, FLAC, Ogg" WITH_OPUS " and M4A";
+    return T(or_last ? "MP3, WAV, FLAC, Ogg" WITH_OPUS " or M4A" : "MP3, WAV, FLAC, Ogg" WITH_OPUS " and M4A");
 #elif defined HAVE_OPUS
     return or_last ? "MP3, WAV, FLAC, Ogg or Opus" : "MP3, WAV, FLAC, Ogg and Opus";
 #else

@@ -66,7 +66,7 @@ typedef struct {
     LinkFound     found[LINK_FOUND_MAX];
     int           found_count;
     uint32_t      moving_ms;           /* when the files started going across (for the speed) */
-    char          error[160];
+    char          error[320];
 } LinkStatus;
 
 /* What to send: songs (or a playlist's, in its order), or a folder. The lists are copied. */

@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "lang.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -11,7 +12,7 @@
 #include "worker.h"
 #endif
 
-#define TEXT_BUF_GLYPHS  4096
+#define TEXT_BUF_GLYPHS  6144  /* the upper screen may be drawn twice (3D) */
 #define TEXT_MAX_BYTES   512
 #define FONT_CELL_HEIGHT 30.0f  /* system font glyph cell at scale 1.0 */
 #define CORNER_SEGMENTS  6
@@ -98,7 +99,7 @@ typedef struct {
 } Transform;
 
 static Transform s_transform = { 0.0f, 0.0f, 1.0f };
-static Transform s_stack[8];
+static Transform s_stack[16];
 static int s_depth;
 
 void ui_push(float dx, float dy, float alpha)
@@ -108,6 +109,23 @@ void ui_push(float dx, float dy, float alpha)
     s_transform.dx += dx;
     s_transform.dy += dy;
     s_transform.alpha *= alpha < 0.0f ? 0.0f : (alpha > 1.0f ? 1.0f : alpha);
+}
+
+static float s_eye;
+
+void ui_set_eye(float eye)
+{
+    s_eye = eye;
+}
+
+float ui_eye(void)
+{
+    return s_eye;
+}
+
+void ui_depth(float depth)
+{
+    ui_push(s_eye * depth, 0.0f, 1.0f);
 }
 
 #ifdef __3DS__
@@ -1318,6 +1336,7 @@ void ui_begin_frame(void)
     s_transform.dx = 0.0f;
     s_transform.dy = 0.0f;
     s_transform.alpha = 1.0f;
+    s_eye = 0.0f;
 }
 
 bool ui_rect_contains(UiRect r, float x, float y)
@@ -1535,6 +1554,39 @@ float ui_line_height(float scale)
     return s_line_feed * scale;
 }
 
+/*
+ * The app's own texts are drawn in the chosen language. They are known by where
+ * they are: written in the code, so in the program's read-only part, where a
+ * song's name or anything else from the SD card never is. Texts made from
+ * parts (snprintf) are translated with T() where they are made.
+ */
+extern const char __start__[], __exidx_start[]; /* from the linker: the code and its constants */
+
+static const char *shown(const char *s)
+{
+    return s >= __start__ && s < __exidx_start ? T(s) : s;
+}
+
+static float measure(const char *s);
+
+/*
+ * Other languages are longer. A short label made smaller to take about the
+ * room its English text was given; sentences and measured rows keep their size.
+ */
+#define LABEL_GROWS 1.25f
+#define LABEL_LEAST 0.72f
+
+static float label_scale(const char *english, const char *text, float scale)
+{
+    if (text == english)
+        return scale;
+    float room = measure(english) * LABEL_GROWS + 16.0f / scale, width = measure(text);
+    if (width <= room || room * scale > 150.0f)
+        return scale;
+    float k = room / width;
+    return scale * (k > LABEL_LEAST ? k : LABEL_LEAST);
+}
+
 static float measure(const char *s)
 {
     C2D_Font font = font_for(s);
@@ -1550,13 +1602,19 @@ static float measure(const char *s)
 
 float ui_text_measure(const char *s, float scale)
 {
-    return s && *s ? measure(s) * scale : 0.0f;
+    if (!s || !*s)
+        return 0.0f;
+    const char *text = shown(s);
+    return measure(text) * label_scale(s, text, scale);
 }
 
 float ui_text_width(const char *s, float scale)
 {
     if (!s || !*s)
         return 0.0f;
+    const char *text = shown(s);
+    scale = label_scale(s, text, scale);
+    s = text;
     TextSlot *slot = text_cache_slot(s);
     if (!slot)
         return measure(s) * scale;
@@ -1637,6 +1695,21 @@ void ui_text(const char *s, float x, float y, float scale, uint32_t color, UiAli
 {
     if (!s || !*s)
         return;
+    const char *text = shown(s);
+    float full = scale;
+    scale = label_scale(s, text, scale);
+    y += (full - scale) * FONT_CELL_HEIGHT * 0.5f;
+    s = text;
+    /* A translation a little too long is drawn smaller rather than cut short. */
+    if (max_w > 0.0f && lang_is_translation(s)) {
+        float width = ui_text_width(s, scale), least = full * LABEL_LEAST;
+        if (width > max_w && scale > least) {
+            float k = scale * max_w / width * 0.995f;
+            k = k > least ? k : least;
+            y += (scale - k) * FONT_CELL_HEIGHT * 0.5f;
+            scale = k;
+        }
+    }
 
     if (max_w > 0.0f && ui_text_width(s, scale) > max_w) {
         char buf[TEXT_MAX_BYTES];
@@ -1671,12 +1744,37 @@ void ui_text_vcenter(const char *s, float x, float y, float h, float scale, uint
     ui_text(s, x, y + (h - FONT_CELL_HEIGHT * scale) * 0.5f, scale, color, align, max_w);
 }
 
+/* Kana, kanji and their punctuation. */
+static bool breaks_anywhere(const char *s)
+{
+    uint32_t cp = 0;
+    next_codepoint((const uint8_t *)s, &cp);
+    return (cp >= 0x3000 && cp < 0xA000) || (cp >= 0xFF00 && cp < 0xFFF0);
+}
+
+static bool closing_mark(const char *s)
+{
+    static const char *const marks[] = { "。", "、", "」", "）", "！", "？", "：", "・", "ー", "ょ", "ゃ", "ゅ", "っ", "ッ" };
+    for (size_t i = 0; i < sizeof marks / sizeof marks[0]; i++)
+        if (strncmp(s, marks[i], 3) == 0)
+            return true;
+    return false;
+}
+
 int ui_text_wrapped(const char *s, float x, float y, float scale, uint32_t color, float max_w,
                     int max_lines, UiAlign align)
 {
     char buf[TEXT_MAX_BYTES];
     float line_h = ui_line_height(scale);
     int lines = 0;
+    if (s)
+        s = shown(s);
+    /* A longer translation may have to be smaller to get into its lines. */
+    if (s && lang_is_translation(s)) {
+        float room = max_w * ((float)max_lines - 0.35f), width = ui_text_width(s, scale);
+        if (max_lines > 1 && width > room)
+            scale *= room / width > LABEL_LEAST ? room / width : LABEL_LEAST;
+    }
 
     while (s && *s && lines < max_lines) {
         float ly = y + (float)lines * line_h;
@@ -1694,8 +1792,16 @@ int ui_text_wrapped(const char *s, float x, float y, float scale, uint32_t color
                 break;
             }
         }
-        if (cut == 0)
+        /* Japanese has no spaces: it breaks anywhere, but not before a closing mark such as a full stop. */
+        if (fit > 0 && (breaks_anywhere(s + fit) || cut == 0)) {
             cut = fit;
+            if (closing_mark(s + cut))
+                do
+                    cut--;
+                while (cut > 0 && ((uint8_t)s[cut] & 0xC0) == 0x80);
+            if (cut == 0)
+                cut = fit;
+        }
         if (cut == 0) {
             uint32_t cp;
             cut = (size_t)(next_codepoint((const uint8_t *)s, &cp) - (const uint8_t *)s);

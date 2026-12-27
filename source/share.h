@@ -122,7 +122,7 @@ typedef struct {
     uint64_t   total;          /* bytes to send (receiver: once it accepted, without the skipped files) */
     uint64_t   done;
     char       current[SHARE_PATH_MAX];  /* the file going across now */
-    char       error[160];
+    char       error[320];
 } ShareProgress;
 
 typedef struct {

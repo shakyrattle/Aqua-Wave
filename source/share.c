@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 
 #include "textutil.h"
+#include "lang.h"
 
 /* ---- Packets -------------------------------------------------------------------------------
  *
@@ -947,7 +948,7 @@ bool share_receiver_accept(ShareReceiver *r, uint32_t now_ms)
     if (free_space >= 0 && need + 1024u * 1024u > (uint64_t)free_space) {
         double mb = (double)need / (1024.0 * 1024.0), have = (double)free_space / (1024.0 * 1024.0);
         snprintf(r->progress.error, sizeof r->progress.error,
-                 "Not enough room on the SD card: these need %.0f MB and %.0f MB is free.", mb + 0.5, have);
+                 T("Not enough room on the SD card: these need %.0f MB and %.0f MB is free."), mb + 0.5, have);
         free(r->skip);
         r->skip = NULL;
         for (int i = 0; i < count; i++)
@@ -1030,9 +1031,9 @@ static bool receiver_next_file(ShareReceiver *r)
         path_make_parent_folders(r->part);
         r->fp = file_open_buffered(r->part, "wb", FILE_BUFFER);
         if (!r->fp) {
-            char msg[160];
+            char msg[320];
             const char *name = strrchr(dest, '/');
-            snprintf(msg, sizeof msg, "Couldn't write \"%s\" on the SD card.", name ? name + 1 : dest);
+            snprintf(msg, sizeof msg, T("Couldn't write \"%s\" on the SD card."), name ? name + 1 : dest);
             receiver_fail(r, SHARE_FAILED, msg);
             return false;
         }

@@ -137,6 +137,8 @@ struct VisTheme {
     float     slots[MAX_SLOTS];
     Particle  particles[VT_PARTICLES];
     uint32_t  seed;
+    uint32_t  drawn_seed;   /* where the random numbers stood when this step was first drawn */
+    bool      drawn;
     int       fuel;
     bool      heavy;
     const VtMusic *music;     /* during a step or a frame */
@@ -310,6 +312,7 @@ typedef struct {
     char       *error;
     size_t      error_size;
     int         line;
+    int         format;
     bool        failed;
     /* The formula being read. */
     const char *p;
@@ -689,6 +692,7 @@ static const struct {
     { "size", VP_SIZE }, { "min", VP_MIN }, { "lines", VP_LINES }, { "artist_size", VP_ARTIST_SIZE },
     { "artist_min", VP_ARTIST_MIN }, { "lyric_size", VP_LYRIC_SIZE }, { "lyric_min", VP_LYRIC_MIN },
     { "lyric_lines", VP_LYRIC_LINES }, { "gap", VP_GAP }, { "which", VP_WHICH },
+    { "depth", VP_DEPTH }, /* since format 2 */
 };
 
 static const char *const k_builtins[VT_BUILTIN_COUNT] = { "glow", "flare", "smoke", "bubble", "heart", "spark" };
@@ -999,7 +1003,8 @@ static void theme_line(Reader *r, const char *key, char *value, bool first_time)
         static const char *const k_grounds[3] = { "auto", "dark", "light" };
         t->light = choice(r, value, k_grounds, 3) - 1;
     } else if (strcmp(key, "format") == 0) {
-        if (strcmp(value, "1") != 0)
+        r->format = strcmp(value, "1") == 0 ? 1 : (strcmp(value, "2") == 0 ? 2 : 0);
+        if (!r->format)
             fail(r, "this theme needs a newer Aqua Wave");
     } else if (strcmp(key, "author") != 0 && strcmp(key, "about") != 0) {
         fail(r, "%.20s isn't known in [theme]", key);
@@ -1172,6 +1177,10 @@ static void layer_line(Reader *r, VtLayer *l, char *key, char *value)
     }
     for (size_t i = 0; i < sizeof k_props / sizeof k_props[0]; i++)
         if (strcmp(key, k_props[i].word) == 0) {
+            if (k_props[i].prop == VP_DEPTH && r->format < 2) {
+                fail(r, "depth needs format = 2 in [theme]"); /* versions before 1.2.0 don't know it */
+                return;
+            }
             l->code[k_props[i].prop] = whole_formula(r, value);
             l->has |= 1u << k_props[i].prop;
             return;
@@ -1335,7 +1344,7 @@ VisTheme *vistheme_parse(const char *text, char *error, size_t error_size)
     if (error && error_size)
         error[0] = '\0';
     VisTheme *t = calloc(1, sizeof *t);
-    Reader r = { .t = t, .error = error, .error_size = error_size, .section = -1, .set_scope = -1, .from_scope = -1 };
+    Reader r = { .t = t, .error = error, .error_size = error_size, .format = 1, .section = -1, .set_scope = -1, .from_scope = -1 };
     if (!t) {
         fail(&r, "there isn't enough memory");
         return NULL;
@@ -1653,6 +1662,7 @@ void vistheme_step(VisTheme *t, const VtMusic *m)
 {
     show_music(t, m);
     t->fuel = VT_FUEL;
+    t->drawn = false;
     for (int i = 0; i < t->value_count; i++) {
         const Value *v = &t->values[i];
         if (v->adds && !m->anim)
@@ -1669,6 +1679,11 @@ void vistheme_frame(VisTheme *t, const VtMusic *m)
 {
     show_music(t, m);
     t->fuel = VT_FUEL;
+    /* Drawn again before the next step, for the other eye: with the same random numbers. */
+    if (t->drawn)
+        t->seed = t->drawn_seed;
+    t->drawn_seed = t->seed;
+    t->drawn = true;
 }
 
 static int next_particle(const VisTheme *t, int set, int from)
@@ -1732,7 +1747,7 @@ const VtColor *vistheme_color(const VtColors *c, bool dark, float pick)
 
 bool vistheme_eval(VisTheme *t, const char *formula, float *value, char *error, size_t error_size)
 {
-    Reader r = { .t = t, .error = error, .error_size = error_size, .section = -1, .set_scope = -1, .from_scope = -1 };
+    Reader r = { .t = t, .error = error, .error_size = error_size, .format = 1, .section = -1, .set_scope = -1, .from_scope = -1 };
     int before = t->code_count;
     int code = whole_formula(&r, formula);
     t->fuel = VT_FUEL;

@@ -1,0 +1,2111 @@
+# Aqua Wave in Spanish. How this file works: README.md
+name = Español
+
+# Main screens
+
+= Music
+Música
+
+= Songs
+Canciones
+
+= Artists
+Artistas
+
+= Albums
+Álbumes
+
+= Playlists
+Listas
+
+= Folders
+Carpetas
+
+= Search
+Buscar
+
+= Recently added
+Añadidas hace poco
+
+= Most played
+Más escuchadas
+
+= Favorites
+Favoritas
+
+= Visualizer
+Visualizador
+
+= Moving a song
+Mover una canción
+
+= Up Next
+A continuación
+
+= Computer transfer
+Transferir desde PC
+
+= Send to a 3DS
+Enviar a una 3DS
+
+= Receive from a 3DS
+Recibir de una 3DS
+
+= Sleep Timer
+Temporizador
+
+= Now Playing
+Sonando ahora
+
+= Nothing found
+Sin resultados
+
+= %d found
+%d resultados
+
+= %d+ found
+más de %d
+
+= song
+canción
+
+= songs
+canciones
+
+= Unknown Artist
+Artista desconocido
+
+= Unknown artist
+Artista desconocido
+
+= Unknown Album
+Álbum desconocido
+
+= Various Artists
+Varios artistas
+
+= New playlist
+Lista nueva
+
+= New playlist...
+Lista nueva...
+
+= All songs
+Todas las canciones
+
+= %d play
+%d vez
+
+= %d plays
+%d veces
+
+= %d song
+%d canción
+
+= %d songs
+%d canciones
+
+= %d playlist
+%d lista
+
+= %d playlists
+%d listas
+
+= %d artist
+%d artista
+
+= %d artists
+%d artistas
+
+= %d album
+%d álbum
+
+= %d albums
+%d álbumes
+
+= %d folder
+%d carpeta
+
+= %d folders
+%d carpetas
+
+= %d song + stats
+%d canción + datos
+
+= %d songs + stats
+%d canciones + datos
+
+= %d of %d
+%d de %d
+
+= Nothing yet
+Nada aún
+
+= Playing
+Sonando
+
+= Paused
+En pausa
+
+= Loading
+Cargando
+
+= Can't play
+No se puede
+
+= No sound
+Sin sonido
+
+= No sound: this 3DS needs its DSP firmware
+Sin sonido: a esta 3DS le falta el firmware DSP
+
+= This song couldn't be played
+No se pudo reproducir esta canción
+
+= Nothing playing yet
+Aún no suena nada
+
+= Choose a song on the lower screen: press A or tap it.
+Elige una canción en la pantalla inferior: pulsa A o tócala.
+
+= No lyrics
+Sin letra
+
+= Lyrics
+Letras
+
+= Written by %s
+Escrita por %s
+
+= Next:
+Siguiente:
+
+= Nothing next
+Nada después
+
+= Undo
+Deshacer
+
+# Button hints
+
+= Play/Pause
+Play/Pausa
+
+= Hold: Options
+Mantener: opciones
+
+= Settings
+Ajustes
+
+= Move the song
+Mover
+
+= Done
+Listo
+
+= Cancel
+Cancelar
+
+= Choose
+Elegir
+
+= All or none
+Todo o nada
+
+= Options
+Opciones
+
+= Options (%d)
+Opciones (%d)
+
+= Stop transfer
+Detener
+
+= Skip
+Saltar
+
+= Back or Stop
+Atrás/Detener
+
+= Choose and change
+Elegir y cambiar
+
+= Select
+Aceptar
+
+= Close
+Cerrar
+
+= Move
+Mover
+
+= Library
+Biblioteca
+
+= Change time
+Cambiar tiempo
+
+= Start
+Empezar
+
+= Turn off
+Desactivar
+
+= Play  Hold: Options
+Play  Mantener: opciones
+
+= Back
+Atrás
+
+# Library messages
+
+= Not found
+No encontrada
+
+= Not supported
+No compatible
+
+= Opening folder...
+Abriendo la carpeta...
+
+= Loading your music
+Cargando tu música
+
+= Reading folders on the SD card...
+Leyendo las carpetas de la tarjeta SD...
+
+= Looking for songs... %d found so far.
+Buscando canciones... %d por ahora.
+
+= Looking for songs... %d
+Buscando canciones... %d
+
+= Getting ready...
+Preparando...
+
+= Reading song details: %d to go. This is only slow the first time.
+Leyendo los datos de las canciones: faltan %d. Solo tarda la primera vez.
+
+= No Music folder yet
+Aún no hay carpeta Music
+
+= Create a folder named "Music" at the top level of the SD card, copy your songs into it, then check again.
+Crea una carpeta «Music» en la raíz de la tarjeta SD, copia tus canciones y vuelve a comprobar.
+
+= Check again
+Comprobar
+
+= Can't read the SD card
+No se puede leer la tarjeta SD
+
+= Make sure the SD card is inserted properly, then try again. (Error %d)
+Comprueba que la tarjeta SD esté bien puesta e inténtalo otra vez. (Error %d)
+
+= Try again
+Reintentar
+
+= No songs yet
+Aún no hay canciones
+
+= Nothing played yet
+Aún no has escuchado nada
+
+= No favorites yet
+Aún no hay favoritas
+
+= Songs you add to the Music folder show here, newest first.
+Aquí salen las canciones que añades a la carpeta Music, las más nuevas primero.
+
+= Songs you listen to (at least half way) show here, the ones you play most first.
+Aquí salen las canciones que escuchas (al menos hasta la mitad), las más escuchadas primero.
+
+= Tap the heart on Now Playing, or hold A on a song and choose "Add to Favorites".
+Toca el corazón en Sonando ahora, o mantén A sobre una canción y elige «Añadir a favoritas».
+
+= Go back
+Volver
+
+= This playlist is empty
+Esta lista está vacía
+
+= To add music, hold A (or touch and hold) on a song, artist or album, then choose "Add to a playlist".
+Para añadir música, mantén A (o el toque) sobre una canción, artista o álbum y elige «Añadir a una lista».
+
+= No songs found
+No hay canciones
+
+= Add %s files to the Music folder on the SD card, then check again.
+Añade archivos %s a la carpeta Music de la tarjeta SD y vuelve a comprobar.
+
+= Your Music folder is empty
+Tu carpeta Music está vacía
+
+= This folder is empty
+Esta carpeta está vacía
+
+= Add %s files. %d other file here is hidden because it's not music.
+Añade archivos %s. Hay %d archivo oculto porque no es música.
+
+= Add %s files. %d other files here are hidden because they're not music.
+Añade archivos %s. Hay %d archivos ocultos porque no son música.
+
+= Add %s files to see them here.
+Añade archivos %s para verlos aquí.
+
+= MP3, WAV, FLAC, Ogg, Opus or M4A
+MP3, WAV, FLAC, Ogg, Opus o M4A
+
+= MP3, WAV, FLAC, Ogg, Opus and M4A
+MP3, WAV, FLAC, Ogg, Opus y M4A
+
+= Now playing - %s
+Sonando - %s
+
+= Queued - %s
+En cola - %s
+
+= Nothing is playing
+No suena nada
+
+= Hold A on a song, album or playlist (or touch and hold it), then choose Play next or Add to the queue.
+Mantén A (o el toque) sobre una canción, álbum o lista y elige Poner después o Añadir a la cola.
+
+# Now Playing
+
+= Sleep
+Dormir
+
+= Effects
+Efectos
+
+= Add
+Añadir
+
+= Off
+No
+
+= On
+Sí
+
+= All
+Todo
+
+= One
+Una
+
+= Queue
+Cola
+
+= Sleep timer
+Temporizador
+
+= %d min
+%d min
+
+= %d h %d min
+%d h %d min
+
+= %d h %02d min
+%d h %02d min
+
+= Running: %s left
+En marcha: quedan %s
+
+= Music fades out, then stops
+La música baja y se detiene
+
+= Restart
+Reiniciar
+
+= Not set
+Sin definir
+
+= Now
+Ahora
+
+# Song menu
+
+= Play all next
+Poner todo después
+
+= Play next
+Poner después
+
+= Add all to the queue
+Añadir todo a la cola
+
+= Add to the queue
+Añadir a la cola
+
+= Play now
+Poner ahora
+
+= Move...
+Mover...
+
+= Remove from Up Next
+Quitar de la cola
+
+= Clear Up Next
+Vaciar la cola
+
+= Show in list
+Ver en la lista
+
+= Play all
+Poner todo
+
+= Play
+Poner
+
+= Add all to a playlist...
+Añadir todo a una lista...
+
+= Add to a playlist...
+Añadir a una lista...
+
+= Add to playlist
+Añadir a una lista
+
+= Move up
+Subir
+
+= Move down
+Bajar
+
+= Sort...
+Ordenar...
+
+= Title
+Título
+
+= Artist
+Artista
+
+= Album
+Álbum
+
+= Album artist
+Artista del álbum
+
+= Track
+Pista
+
+= File name
+Nombre del archivo
+
+= title
+título
+
+= artist
+artista
+
+= album
+álbum
+
+= file name
+nombre del archivo
+
+= Remove from this playlist
+Quitar de esta lista
+
+= Rename...
+Cambiar nombre...
+
+= Export to the Music folder
+Exportar a la carpeta Music
+
+= Select songs...
+Elegir canciones...
+
+= Send to a 3DS...
+Enviar a una 3DS...
+
+= Add to Favorites
+Añadir a favoritas
+
+= Remove from Favorites
+Quitar de favoritas
+
+= Delete...
+Eliminar...
+
+= Copy to my playlists
+Copiar a mis listas
+
+= Delete this playlist
+Eliminar esta lista
+
+= Keep it
+Conservarla
+
+= Song details
+Datos de la canción
+
+= Edit details
+Editar datos
+
+= Edit details...
+Editar datos...
+
+= Find lyrics again
+Volver a buscar la letra
+
+= Find lyrics online
+Buscar la letra en línea
+
+= Delete downloaded lyrics
+Eliminar la letra descargada
+
+= Save changes
+Guardar cambios
+
+= Sort "%s" by
+Ordenar «%s» por
+
+= Delete "%s"?
+¿Eliminar «%s»?
+
+= Playlist name
+Nombre de la lista
+
+= Track number
+Número de pista
+
+= Artist, album or song
+Artista, álbum o canción
+
+= Choose songs
+Elegir canciones
+
+= %d song chosen
+%d canción elegida
+
+= %d songs chosen
+%d canciones elegidas
+
+# Messages
+
+= Added "%s" to Favorites.
+«%s» añadida a favoritas.
+
+= Removed "%s" from Favorites.
+«%s» quitada de favoritas.
+
+= Already in Favorites.
+Ya está en favoritas.
+
+= Added %d song to Favorites.
+%d canción añadida a favoritas.
+
+= Added %d songs to Favorites.
+%d canciones añadidas a favoritas.
+
+= Removed %d song from Favorites.
+%d canción quitada de favoritas.
+
+= Removed %d songs from Favorites.
+%d canciones quitadas de favoritas.
+
+= Sound isn't available. The 3DS needs its DSP firmware (see the setup guide).
+No hay sonido. A la 3DS le falta el firmware DSP (mira la guía).
+
+= None of this playlist's songs are on the SD card.
+Ninguna canción de esta lista está en la tarjeta SD.
+
+= None of these songs are on the SD card.
+Ninguna de estas canciones está en la tarjeta SD.
+
+= This playlist is empty.
+Esta lista está vacía.
+
+= Choose a song to play first.
+Primero elige una canción.
+
+= Nothing is playing yet.
+Aún no suena nada.
+
+= it couldn't be read
+no se pudo leer
+
+= its encoding isn't supported
+codificación no compatible
+
+= not enough memory
+falta memoria
+
+= it seems to be damaged
+parece dañada
+
+= End of the list. Press play to start it again.
+Fin de la lista. Pulsa play para empezar otra vez.
+
+= None of these songs could be played. %s
+No se pudo reproducir ninguna de estas canciones. %s
+
+= Skipped "%s": %s.
+«%s» omitida: %s.
+
+= The file could not be read from the SD card.
+No se pudo leer el archivo de la tarjeta SD.
+
+= The file seems to be damaged or isn't really this format.
+El archivo parece dañado o no es de este formato.
+
+= The file uses an encoding this player can't play.
+El archivo usa una codificación que este reproductor no admite.
+
+= There wasn't enough memory to play it.
+No había memoria suficiente.
+
+= Couldn't save settings to the SD card. They will reset next time.
+No se pudieron guardar los ajustes. La próxima vez volverán a ser los de antes.
+
+= Sleep timer: music stopped. Good night!
+Temporizador: música detenida. ¡Buenas noches!
+
+= Sleep timer off.
+Temporizador desactivado.
+
+= The playing song is no longer in this folder.
+La canción que suena ya no está en esta carpeta.
+
+= Couldn't open the playing song's folder.
+No se pudo abrir la carpeta de la canción.
+
+= The playing song isn't in the library right now.
+La canción que suena no está en la biblioteca.
+
+= Not enough memory.
+Falta memoria.
+
+= Not enough memory to search.
+Falta memoria para buscar.
+
+= Not enough memory to queue these songs.
+Falta memoria para añadir estas canciones.
+
+= Not enough memory to queue more songs.
+Falta memoria para añadir más canciones.
+
+= Not enough memory to update the library.
+Falta memoria para actualizar la biblioteca.
+
+= This song has no lyrics: hold A on it in a list to find some online.
+Esta canción no tiene letra: mantén A sobre ella en una lista para buscarla.
+
+= Press HOME to go to the HOME Menu.
+Pulsa HOME para ir al menú HOME.
+
+= Connect the 3DS to Wi-Fi first (System Settings > Internet Settings).
+Conecta antes la 3DS a la Wi-Fi (Configuración de la consola > Internet).
+
+= The 3DS's network service didn't start. Try again.
+La red de la 3DS no arrancó. Inténtalo otra vez.
+
+= Lyrics are already being downloaded. Try again in a moment.
+Ya se están descargando letras. Inténtalo dentro de un momento.
+
+= Still saving a song's details. Try again in a moment.
+Aún se guardan los datos de una canción. Inténtalo en un momento.
+
+= Still saving the last change. Try again in a moment.
+Aún se guarda el último cambio. Inténtalo en un momento.
+
+= Couldn't start the download.
+No se pudo iniciar la descarga.
+
+= Looking for lyrics online (LRCLIB)...
+Buscando la letra en línea (LRCLIB)...
+
+= Deleted the downloaded lyrics.
+Letra descargada eliminada.
+
+= Couldn't delete the lyrics file. Is the SD card locked?
+No se pudo eliminar la letra. ¿Está bloqueada la tarjeta SD?
+
+= word-by-word
+palabra por palabra
+
+= synced
+sincronizada
+
+= plain (not synced)
+simple (sin sincronizar)
+
+= Found %s lyrics for "%s".
+Letra encontrada (%s) para «%s».
+
+= No lyrics found online for "%s".
+No hay letra en línea para «%s».
+
+= "%s" is listed as instrumental: no lyrics.
+«%s» es instrumental: no tiene letra.
+
+= Couldn't save the lyrics to the SD card.
+No se pudo guardar la letra en la tarjeta SD.
+
+= Couldn't reach the lyrics service. Check the Wi-Fi connection.
+No se pudo conectar con el servicio de letras. Revisa la Wi-Fi.
+
+= Stopping after the current song...
+Se detendrá tras la canción actual...
+
+= Stopping the lyrics downloads after the current song...
+Las descargas pararán tras la canción actual...
+
+= The library has no songs yet.
+La biblioteca aún no tiene canciones.
+
+= Downloading lyrics for songs that have none. You can keep listening.
+Descargando las letras que faltan. Puedes seguir escuchando.
+
+= Downloading lyrics asked for on the computer. You can keep listening.
+Descargando las letras pedidas en el ordenador. Puedes seguir escuchando.
+
+= Lyrics: the service couldn't be reached, stopped. Found %d before that.
+Letras: servicio no disponible, detenido. Se encontraron %d antes.
+
+= Lyrics: found %d of %d songs looked up (%d word-by-word, %d synced, %d plain).
+Letras: %d de %d canciones (%d palabra por palabra, %d sincronizadas, %d simples).
+
+= Ready to continue where you left off. Press play.
+Listo para seguir donde lo dejaste. Pulsa play.
+
+= Couldn't save "%s" to the SD card.
+No se pudo guardar «%s» en la tarjeta SD.
+
+= "%s" is full (%d songs at most).
+«%s» está llena (máximo %d canciones).
+
+= Already in "%s".
+Ya está en «%s».
+
+= These songs are already in "%s".
+Estas canciones ya están en «%s».
+
+= Made "%s" with this song.
+«%s» creada con esta canción.
+
+= Made "%s" with %d songs.
+«%s» creada con %d canciones.
+
+= Added to "%s".
+Añadida a «%s».
+
+= Added %d songs to "%s".
+%d canciones añadidas a «%s».
+
+= Added %d songs to "%s" (%d already in it).
+%d canciones añadidas a «%s» (%d ya estaban).
+
+= Couldn't save the playlist to the SD card.
+No se pudo guardar la lista en la tarjeta SD.
+
+= Couldn't rename the playlist on the SD card.
+No se pudo cambiar el nombre de la lista.
+
+= Couldn't delete the playlist from the SD card.
+No se pudo eliminar la lista.
+
+= Couldn't write the playlist to the SD card.
+No se pudo escribir la lista en la tarjeta SD.
+
+= Couldn't save the copy to the SD card.
+No se pudo guardar la copia en la tarjeta SD.
+
+= Deleted "%s".
+«%s» eliminada.
+
+= Saved a copy as %s
+Copia guardada como %s
+
+= Copied to your playlists as "%s". You can change it there.
+Copiada a tus listas como «%s». Ahí puedes cambiarla.
+
+= Removed "%s".
+«%s» quitada.
+
+= Removed %d songs from "%s".
+%d canciones quitadas de «%s».
+
+= Back in Up Next.
+De vuelta en la cola.
+
+= %d songs are back in Up Next.
+%d canciones de vuelta en la cola.
+
+= That playlist is gone.
+Esa lista ya no existe.
+
+= "%s" is full: %d of %d songs are back.
+«%s» está llena: volvieron %d de %d canciones.
+
+= Back in "%s".
+De vuelta en «%s».
+
+= %d songs are back in "%s".
+%d canciones de vuelta en «%s».
+
+= Sorted by %s. Hold A on a song and choose Move to fine-tune.
+Ordenada por %s. Mantén A sobre una canción y elige Mover para ajustar.
+
+= Choose some songs first.
+Primero elige canciones.
+
+= That song is no longer in the Music folder.
+Esa canción ya no está en la carpeta Music.
+
+= This song isn't in the Music folder any more.
+Esta canción ya no está en la carpeta Music.
+
+= Saving the song's details...
+Guardando los datos de la canción...
+
+= Saved the song's details.
+Datos de la canción guardados.
+
+= Couldn't save: %s
+No se pudo guardar: %s
+
+= Saved in the app. %s files can't be changed yet, so other players won't see it.
+Guardado en la app. Los archivos %s no se pueden cambiar aún: otros reproductores no lo verán.
+
+= This kind of file can't hold song details.
+Este tipo de archivo no puede guardar datos.
+
+= The file couldn't be opened. Is the SD card locked?
+No se pudo abrir el archivo. ¿Está bloqueada la tarjeta SD?
+
+= Writing to the SD card failed. Is it full or locked?
+No se pudo escribir. ¿La tarjeta SD está llena o bloqueada?
+
+= Up Next is clear. The playing song carries on.
+Cola vacía. La canción actual sigue.
+
+= "%s" plays next.
+«%s» sonará después.
+
+= Added "%s" to the queue.
+«%s» añadida a la cola.
+
+= %d songs play next.
+%d canciones sonarán después.
+
+= Added %d songs to the queue.
+%d canciones añadidas a la cola.
+
+= This folder's name is too long to open.
+El nombre de esta carpeta es demasiado largo.
+
+= %s files aren't supported. Use %s instead.
+Los archivos %s no son compatibles. Usa %s.
+
+= That folder is no longer on the SD card.
+Esa carpeta ya no está en la tarjeta SD.
+
+= Couldn't open that folder (error %d).
+No se pudo abrir esa carpeta (error %d).
+
+= Updating the library with the changes from your computer...
+Actualizando la biblioteca...
+
+= Adding what arrived to the library...
+Añadiendo lo recibido a la biblioteca...
+
+= From the next song on, for songs with loudness (ReplayGain) tags.
+Desde la próxima canción, si tiene etiquetas de volumen (ReplayGain).
+
+= This console doesn't let apps dim the screens. Use the Home Menu's brightness.
+Esta consola no deja que las apps bajen el brillo. Usa el del menú HOME.
+
+= Battery saving on: every option below is on.
+Ahorro activado: todas las opciones de abajo.
+
+= Battery saving off: back to the usual look and speed.
+Ahorro desactivado: aspecto y velocidad normales.
+
+= Offline mode is on (Settings > Battery saving).
+El modo sin conexión está activado (Ajustes > Batería).
+
+= Scanning the Music folder for songs and their details...
+Analizando la carpeta Music...
+
+= Not connected to Wi-Fi: find lyrics later in Settings > Music > Lyrics.
+Sin Wi-Fi: busca letras luego en Ajustes > Música > Letras.
+
+= No songs yet. Once you add some, Settings > Music > Lyrics finds their lyrics.
+Aún no hay canciones. Después, Ajustes > Música > Letras buscará sus letras.
+
+= Aqua Wave %s is out: Settings > Help & about > Update.
+Ya está Aqua Wave %s: Ajustes > Ayuda e info > Actualizar.
+
+= This theme has a problem. %s.
+Este tema tiene un problema. %s.
+
+= This theme asks for more than the 3DS can work out: some of it is left out.
+Este tema pide demasiado a la 3DS: falta una parte.
+
+= My %d
+Mi %d
+
+# Settings
+
+= Appearance
+Aspecto
+
+= Connections
+Conexiones
+
+= Battery saving
+Batería
+
+= Help & about
+Ayuda e info
+
+= Dark
+Oscuro
+
+= Light
+Claro
+
+= %s, %s
+%s, %s
+
+= Aqua
+Aqua
+
+= Indigo
+Índigo
+
+= Grape
+Uva
+
+= Berry
+Mora
+
+= Cherry
+Cereza
+
+= Sunset
+Ocaso
+
+= Lime
+Lima
+
+= Silver
+Plata
+
+= Scanning...
+Analizando...
+
+= Scanning... %d found
+Analizando... %d
+
+= %d song, lyrics
+%d canción, letras
+
+= %d songs, lyrics
+%d canciones, letras
+
+= %d song - Scan again
+%d canción - Analizar
+
+= %d songs - Scan again
+%d canciones - Analizar
+
+= Scan again
+Volver a analizar
+
+= Offline mode is on
+Modo sin conexión
+
+= Computer, another 3DS
+Ordenador, otra 3DS
+
+= Some on
+En parte
+
+= Buttons, tour, credits
+Botones, visita, créditos
+
+= Theme
+Tema
+
+= Accent
+Color
+
+= Language
+Idioma
+
+= Automatic (%s)
+Automático (%s)
+
+= Seek step
+Salto
+
+= 5 s
+5 s
+
+= 10 s
+10 s
+
+= 15 s
+15 s
+
+= 30 s
+30 s
+
+= Even volume
+Volumen parejo
+
+= Bass
+Graves
+
+= Vocal
+Voz
+
+= Small speakers
+Altavoces pequeños
+
+= Small
+Pequeños
+
+= My own
+Propio
+
+= Equalizer
+Ecualizador
+
+= Equalizer...
+Ecualizador...
+
+= Clock
+Reloj
+
+= 24-hour
+24 h
+
+= 12-hour
+12 h
+
+= List rows
+Listas
+
+= Compact
+Compactas
+
+= Spaced
+Amplias
+
+= Music library
+Biblioteca
+
+= %d of %d checked, %d found
+%d de %d, %d halladas
+
+= Download missing lyrics
+Descargar las que faltan
+
+= Another 3DS
+Otra 3DS
+
+= Receive songs from a 3DS
+Recibir canciones
+
+= Computer
+Ordenador
+
+= Transfer songs from a browser
+Desde un navegador
+
+= Help
+Ayuda
+
+= What each button does
+Qué hace cada botón
+
+= Welcome
+Bienvenida
+
+= Take the first-launch tour again
+Repetir la visita
+
+= Update
+Actualizar
+
+= A new version is out!
+¡Hay versión nueva!
+
+= Look for a new version
+Buscar una versión
+
+= Check daily
+Cada día
+
+= What's new
+Novedades
+
+= The changes in each version
+De cada versión
+
+= Credits
+Créditos
+
+= Who and what made Aqua Wave
+Quién hizo Aqua Wave
+
+= Save battery
+Ahorrar batería
+
+= All on
+Todo sí
+
+= All off
+Todo no
+
+= Animations
+Animaciones
+
+= Smooth edges
+Bordes suaves
+
+= Offline mode
+Sin conexión
+
+= Dim screens
+Atenuar pantallas
+
+= Idle screen off
+Apagar pantalla inactiva
+
+= 30 frames/sec
+30 imágenes/s
+
+= Styles change with the theme: try both looks.
+Los estilos cambian con el tema: prueba los dos.
+
+= Classic
+Clásico
+
+= Simple
+Sencillo
+
+= Vinyl
+Vinilo
+
+# Help window
+
+= Controls
+Controles
+
+= Up/Down: move   Left/Right: page
+Arriba/Abajo: mover   Izq./Der.: página
+
+= Open or play; hold for options
+Abrir o poner; mantener: opciones
+
+= Back one level
+Volver atrás
+
+= Play or pause
+Play o pausa
+
+= Previous or next song
+Canción anterior o siguiente
+
+= Now Playing, or back to the library
+Sonando ahora, o volver a la biblioteca
+
+= Jump back or forward (seek step)
+Retroceder o avanzar
+
+= Open or close Settings
+Abrir o cerrar los ajustes
+
+= Go to the HOME Menu
+Ir al menú HOME
+
+= Exit the app
+Salir de la app
+
+= Queue (lower bar): Up Next. Touch: tap, swipe, or hold a row for options.
+Cola (barra inferior): a continuación. Táctil: toca, desliza o mantén una fila.
+
+= Press B or tap anywhere to close
+Pulsa B o toca para cerrar
+
+= Up/Down or drag to scroll. B or tap outside to close
+Arriba/Abajo o arrastra. B o toca fuera para cerrar
+
+= Developer
+Desarrollo
+
+= Built with
+Hecho con
+
+= Fonts
+Fuentes
+
+= Online services
+Servicios en línea
+
+= Art and ideas
+Arte e ideas
+
+# Computer transfer
+
+= The 3DS isn't on Wi-Fi
+La 3DS no está en la Wi-Fi
+
+= The transfer couldn't start
+No se pudo iniciar
+
+= Turn on wireless and connect to your network in System Settings > Internet Settings, then try again.
+Activa la conexión inalámbrica y conéctate en Configuración de la consola > Internet, y reintenta.
+
+= Networking didn't start on the 3DS. Check that wireless is on, then try again.
+La red no arrancó. Comprueba que la conexión inalámbrica esté activa y reintenta.
+
+= On a computer on the same Wi-Fi, open:
+En un ordenador de la misma Wi-Fi, abre:
+
+= Code
+Código
+
+= Receiving %s
+Recibiendo %s
+
+= Connected.
+Conectado.
+
+= Waiting.
+Esperando.
+
+= %s %d file received.
+%s %d archivo recibido.
+
+= %s %d files received.
+%s %d archivos recibidos.
+
+= A browser is connected.
+Hay un navegador conectado.
+
+= Waiting for a browser...
+Esperando un navegador...
+
+= Stop
+Detener
+
+= Received "%s".
+«%s» recibido.
+
+= Receiving "%s"...
+Recibiendo «%s»...
+
+# 3DS to 3DS
+
+= %d file, %s
+%d archivo, %s
+
+= %d files, %s
+%d archivos, %s
+
+= A 3DS
+Una 3DS
+
+= The other 3DS
+La otra 3DS
+
+= Folder
+Carpeta
+
+= Playlist
+Lista
+
+= Looking for a 3DS that is sending
+Buscando una 3DS que envíe
+
+= On the other 3DS, hold A on a song, album, artist, playlist or folder, choose "Send to a 3DS..." and Wi-Fi. Both must be on the same Wi-Fi network.
+En la otra 3DS, mantén A sobre una canción, álbum, artista, lista o carpeta y elige «Enviar a una 3DS...» y Wi-Fi. Ambas en la misma red.
+
+= On the other 3DS, hold A on a song, album, artist, playlist or folder, choose "Send to a 3DS..." and Local wireless. Keep the two consoles close together.
+En la otra 3DS, mantén A sobre una canción, álbum, artista, lista o carpeta y elige «Enviar a una 3DS...» y Red local. Mantén las consolas cerca.
+
+= Choose the 3DS sending to you:
+Elige la 3DS que te envía:
+
+= %s · %s · code %04u
+%s · %s · código %04u
+
+= %s · %s%s
+%s · %s%s
+
+=  (the first 4000)
+ (los primeros 4000)
+
+= Connect
+Conectar
+
+= Local wireless
+Red local
+
+= Wi-Fi
+Wi-Fi
+
+= Anywhere, no router needed. Keep the two consoles close.
+En cualquier sitio, sin router. Mantén las consolas cerca.
+
+= Both on the same Wi-Fi network, as at home. Can be faster.
+Ambas en la misma Wi-Fi, como en casa. Puede ser más rápido.
+
+= How should it go to the other 3DS?
+¿Cómo se envía a la otra 3DS?
+
+= How is the other 3DS sending?
+¿Cómo envía la otra 3DS?
+
+= Choose the same on both consoles.
+Elige lo mismo en ambas consolas.
+
+= Getting the files ready
+Preparando los archivos
+
+= Lyrics files and cover pictures go with the songs.
+Las letras y las portadas van con las canciones.
+
+= On the other 3DS (on the same Wi-Fi), open Settings > Connections > Another 3DS, choose Wi-Fi, then this code.
+En la otra 3DS (misma Wi-Fi), abre Ajustes > Conexiones > Otra 3DS, elige Wi-Fi y este código.
+
+= On the other 3DS, open Settings > Connections > Another 3DS, choose Local wireless, then this code.
+En la otra 3DS, abre Ajustes > Conexiones > Otra 3DS, elige Red local y este código.
+
+= Connecting to %s
+Conectando con %s
+
+= %s is looking at it
+%s lo está mirando
+
+= Getting the list from %s
+Recibiendo la lista de %s
+
+= Waiting for them to choose Receive.
+Esperando a que acepte.
+
+= %s wants to send you:
+%s quiere enviarte:
+
+= They go into your Music folder. Songs you already have are left out.
+Irán a tu carpeta Music. Las que ya tienes se omiten.
+
+= No thanks
+No, gracias
+
+= Receive
+Recibir
+
+= Sending to %s
+Enviando a %s
+
+= Receiving from %s
+Recibiendo de %s
+
+= %d of %d: %s
+%d de %d: %s
+
+= %s of %s
+%s de %s
+
+=  · %s/s · about %d min left
+ · %s/s · faltan unos %d min
+
+=  · %s/s · under a minute left
+ · %s/s · menos de un minuto
+
+= You can keep listening while it goes.
+Puedes seguir escuchando.
+
+= Sent to %s
+Enviado a %s
+
+= Received from %s
+Recibido de %s
+
+= %s: %d file.
+%s: %d archivo.
+
+= %s: %d files.
+%s: %d archivos.
+
+= New files in your Music folder: %d. Already there: %d.
+Archivos nuevos en Music: %d. Ya estaban: %d.
+
+= %d new file in your Music folder.
+%d archivo nuevo en tu carpeta Music.
+
+= %d new files in your Music folder.
+%d archivos nuevos en tu carpeta Music.
+
+= The playlist "%s" is in your playlists.
+La lista «%s» está entre tus listas.
+
+= Local share stopped
+Envío detenido
+
+= %s said no thanks
+%s no lo quiso
+
+= You said no thanks
+Lo has rechazado
+
+= Stopped on the other 3DS
+Detenido en la otra 3DS
+
+= The files that had fully arrived were kept.
+Se conservan los archivos completos.
+
+= Stopped
+Detenido
+
+= Local share didn't work
+El envío falló
+
+= This 3DS isn't connected to Wi-Fi. Connect both consoles to the same Wi-Fi network (System Settings > Internet Settings), then try again.
+Esta 3DS no está en la Wi-Fi. Conecta ambas consolas a la misma red (Configuración de la consola) y reintenta.
+
+= The other 3DS left (out of range, or its wireless was turned off).
+La otra 3DS se fue (lejos, o sin conexión inalámbrica).
+
+= There's nothing to send: the files weren't found on the SD card.
+No hay nada que enviar: los archivos no están en la tarjeta SD.
+
+= Local wireless didn't start. Check that wireless is on (the switch, or the Home Menu's settings), then try again.
+La red local no arrancó. Comprueba que la conexión inalámbrica esté activa y reintenta.
+
+= Sharing over Wi-Fi didn't start. Try again, or use local wireless.
+El envío por Wi-Fi no arrancó. Reintenta o usa la red local.
+
+= The connection to the other 3DS closed (it left, or its Wi-Fi went off). [%s]
+Se cortó la conexión con la otra 3DS. [%s]
+
+= Couldn't connect to that 3DS. Bring the two closer together and try again.
+No se pudo conectar. Acerca las consolas e inténtalo otra vez.
+
+= Couldn't connect to that 3DS. Check that both are on the same Wi-Fi network and try again.
+No se pudo conectar. Comprueba que ambas estén en la misma Wi-Fi y reintenta.
+
+= The other 3DS stopped answering.
+La otra 3DS dejó de responder.
+
+= Not enough room on the SD card: these need %.0f MB and %.0f MB is free.
+No hay espacio en la tarjeta SD: hacen falta %.0f MB y quedan %.0f MB.
+
+= Couldn't write "%s" on the SD card.
+No se pudo escribir «%s» en la tarjeta SD.
+
+= Couldn't write on the SD card (is it full?).
+No se pudo escribir en la tarjeta SD (¿está llena?).
+
+# Effects, equalizer, stats, details
+
+= Blurry
+Borroso
+
+= Karaoke
+Karaoke
+
+= Old radio
+Radio vieja
+
+= Underwater
+Bajo el agua
+
+= Around you
+A tu alrededor
+
+= Room
+Sala
+
+= Hall
+Teatro
+
+= Church
+Iglesia
+
+= Short
+Corto
+
+= Long
+Largo
+
+= Speed
+Velocidad
+
+= Reverb
+Reverb.
+
+= Echo
+Eco
+
+= Effects...
+Efectos...
+
+= All bands to 0
+Todo a 0
+
+= Listening time
+Tiempo escuchado
+
+= Since %s
+Desde %s
+
+= Plays
+Escuchas
+
+= Different song
+Canción distinta
+
+= Different songs
+Canciones distintas
+
+= Your year (SELECT)
+Tu año (SELECT)
+
+= Full list (Y)
+Lista completa (Y)
+
+= Nothing here yet. A song counts as played once it has played half way.
+Aún no hay nada. Una canción cuenta al llegar a la mitad.
+
+= Unknown
+Desconocido
+
+=  (track %d)
+ (pista %d)
+
+= Length
+Duración
+
+= mono
+mono
+
+= stereo
+estéreo
+
+= Format
+Formato
+
+= About %d kbps
+Unos %d kbps
+
+= Bitrate
+Bitrate
+
+= Size
+Tamaño
+
+= %d time, last on %s
+%d vez, el %s
+
+= %d times, last on %s
+%d veces, la última el %s
+
+= Not yet
+Aún no
+
+= Played
+Escuchada
+
+= Listened
+Tiempo
+
+= Added
+Añadida
+
+= File
+Archivo
+
+= Jan
+ene.
+
+= Feb
+feb.
+
+= Mar
+mar.
+
+= Apr
+abr.
+
+= May
+mayo
+
+= Jun
+jun.
+
+= Jul
+jul.
+
+= Aug
+ago.
+
+= Sep
+sept.
+
+= Oct
+oct.
+
+= Nov
+nov.
+
+= Dec
+dic.
+
+= January
+enero
+
+= February
+febrero
+
+= March
+marzo
+
+= April
+abril
+
+= June
+junio
+
+= July
+julio
+
+= August
+agosto
+
+= September
+septiembre
+
+= October
+octubre
+
+= November
+noviembre
+
+= December
+diciembre
+
+# Your year in music
+
+= Hours listened, by month
+Horas escuchadas por mes
+
+= play
+escucha
+
+= plays
+escuchas
+
+= different song
+canción distinta
+
+= different songs
+canciones distintas
+
+= song added
+canción añadida
+
+= songs added
+canciones añadidas
+
+= Press A to look back on what you listened to.
+Pulsa A para repasar lo que escuchaste.
+
+= Months are counted since version 1.2.0: what you heard before is in the totals only.
+Los meses se cuentan desde la versión 1.2.0: lo anterior solo está en los totales.
+
+= Your year in music
+Tu año en música
+
+= Time well spent
+Tiempo bien aprovechado
+
+= Top songs
+Canciones favoritas
+
+= Top artists
+Artistas favoritos
+
+= Top albums
+Álbumes favoritos
+
+= Month by month
+Mes a mes
+
+= That was your year
+Así fue tu año
+
+= It's in your playlists. Enjoy it again!
+Está en tus listas. ¡Disfrútala otra vez!
+
+= Keep the songs you played most as a playlist?
+¿Guardar tus canciones más escuchadas en una lista?
+
+= See %d
+Ver %d
+
+= Save as a playlist
+Guardar como lista
+
+= Your song of the year
+Tu canción del año
+
+= Your artist of the year
+Tu artista del año
+
+= Your album of the year
+Tu álbum del año
+
+= The songs that kept you company.
+Las canciones que te acompañaron.
+
+= That's %d whole day of music.
+Eso es %d día entero de música.
+
+= That's %d whole days of music.
+Son %d días enteros de música.
+
+= of music, wherever you were.
+de música, estuvieras donde estuvieras.
+
+= You listened for
+Has escuchado
+
+= %s of music in one month.
+%s de música en un mes.
+
+= Your busiest month
+Tu mes más musical
+
+= Here's to the next songs!
+¡Por las próximas canciones!
+
+= Next
+Siguiente
+
+# Update
+
+= Look again
+Buscar otra vez
+
+= Install it again
+Reinstalar
+
+= Install
+Instalar
+
+= Look for a computer
+Buscar un ordenador
+
+= Looking for a new version...
+Buscando una versión nueva...
+
+= Looking for the computer...
+Buscando el ordenador...
+
+= No new version found
+No hay versión nueva
+
+= No computer found
+No se encontró ordenador
+
+= No Wi-Fi
+Sin Wi-Fi
+
+= Connect the 3DS to a network in the System Settings, then look again.
+Conecta la 3DS a una red en la configuración de la consola y busca otra vez.
+
+= You have the newest version
+Tienes la versión más nueva
+
+= The newest on GitHub is %s.
+La más nueva en GitHub es la %s.
+
+= Version %s is ready
+La versión %s está lista
+
+= You have the newest build
+Tienes la versión más nueva
+
+= A new build is ready
+Hay una versión nueva lista
+
+= %.1f MB to download. Your songs, playlists and settings stay as they are. Aqua Wave starts again by itself afterwards.
+%.1f MB por descargar. Tus canciones, listas y ajustes no cambian. Después, Aqua Wave se reinicia solo.
+
+= Installing... %d%%
+Instalando... %d %%
+
+= Keep the 3DS on. B stops it, and nothing changes.
+No apagues la 3DS. B lo detiene y nada cambia.
+
+= Installed!
+¡Instalado!
+
+= Starting again... If the Homebrew Launcher opens instead, start Aqua Wave from there.
+Reiniciando... Si se abre el Homebrew Launcher, inicia Aqua Wave desde ahí.
+
+= That didn't work
+No ha funcionado
+
+= %s Nothing was changed.
+%s No ha cambiado nada.
+
+= This is version %s, made on %s
+Versión %s, del %s
+
+= There is no release to download yet.
+Aún no hay versión que descargar.
+
+= GitHub couldn't be reached. Check the Wi-Fi, and the date and time in the System Settings.
+No se pudo conectar con GitHub. Revisa la Wi-Fi y la fecha y hora de la consola.
+
+= GitHub couldn't be reached.
+No se pudo conectar con GitHub.
+
+= The connection was lost.
+Se perdió la conexión.
+
+= The download was damaged.
+La descarga llegó dañada.
+
+= The SD card couldn't be written. Is it full?
+No se pudo escribir en la tarjeta SD. ¿Está llena?
+
+= Stopped.
+Detenido.
+
+# Welcome
+
+= Let's get you set up
+Vamos a prepararlo todo
+
+= A few quick choices, about a minute. You can change all of them later in Settings (SELECT).
+Unas pocas elecciones, un minuto más o menos. Luego puedes cambiarlo todo en Ajustes (SELECT).
+
+= Look
+Aspecto
+
+= Colour
+Color
+
+= Buttons
+Botones
+
+= Adding songs
+Añadir canciones
+
+= Press A to start
+Pulsa A para empezar
+
+= Lyrics show on the upper screen and can follow the song line by line, or word by word. The 3DS can look them up online (LRCLIB, free) for songs that have none.
+Las letras salen en la pantalla superior y siguen la canción línea a línea o palabra por palabra. La 3DS puede buscar en línea (LRCLIB, gratis) las que falten.
+
+= Yes, download lyrics
+Sí, descargar letras
+
+= This copy of the app can't go online
+Esta copia no puede conectarse
+
+= Connect to Wi-Fi first (System Settings)
+Conecta antes la Wi-Fi (configuración)
+
+= In the background, while you listen
+En segundo plano, mientras escuchas
+
+= Not now
+Ahora no
+
+= Settings > Music > Lyrics does it any time
+Ajustes > Música > Letras, cuando quieras
+
+= Jump back or forward in the song
+Retroceder o avanzar en la canción
+
+= Touch: tap, swipe, or hold a row for options.
+Táctil: toca, desliza o mantén una fila para ver opciones.
+
+= Put the 3DS and the computer on the same Wi-Fi network.
+Pon la 3DS y el ordenador en la misma red Wi-Fi.
+
+= On the 3DS: SELECT > Computer. An address and a code appear.
+En la 3DS: SELECT > Conexiones > Ordenador. Salen una dirección y un código.
+
+= Type the address in the computer's web browser, then the code.
+Escribe la dirección en el navegador del ordenador, y luego el código.
+
+= Then add songs, folders, cover art and lyrics, or tidy up. Copying songs into the Music folder on the SD card works too.
+Luego añade canciones, carpetas, portadas y letras, u ordénalo todo. También vale copiar canciones a la carpeta Music de la tarjeta SD.
+
+= All set!
+¡Todo listo!
+
+= %d song ready to play.
+%d canción lista.
+
+= %d songs ready to play.
+%d canciones listas.
+
+= No songs yet: add some from a computer, or put them in the Music folder.
+Aún no hay canciones: añádelas desde un ordenador o en la carpeta Music.
+
+= Lyrics will download in the background.
+Las letras se descargarán en segundo plano.
+
+= Help (Settings) shows the buttons again.
+Ayuda (Ajustes) muestra otra vez los botones.
+
+= Settings > Help & about > Welcome shows this tour again.
+Ajustes > Ayuda e info > Bienvenida repite esta visita.
+
+= Welcome  %d / %d
+Bienvenida  %d / %d
+
+= Let's go
+Vamos
+
+= Welcome to Aqua Wave!
+¡Te damos la bienvenida a Aqua Wave!
+
+= Light or dark?
+¿Claro u oscuro?
+
+= Pick a colour
+Elige un color
+
+= The buttons
+Los botones
+
+= Songs from a computer
+Canciones desde un ordenador
+
+= You're all set
+Ya está todo
+
+= Your music, on both screens. Let's make it yours.
+Tu música, en las dos pantallas. Hazla tuya.
+
+= Choose the look you like. It changes right away.
+Elige el aspecto que te guste. Cambia al momento.
+
+= Used for highlights, buttons and the music bar.
+Para la selección, los botones y la barra de música.
+
+= Sing along: lyrics can follow the song as it plays.
+Canta: la letra sigue la canción.
+
+= Everything works with the buttons or the stylus.
+Todo funciona con los botones o el lápiz.
+
+= Add and organise songs from a web browser, over Wi-Fi.
+Añade y ordena canciones desde un navegador, por Wi-Fi.
+
+= Enjoy your music!
+¡Disfruta de tu música!
+
+# The computer page's news, on the 3DS
+
+= A browser connected.
+Se conectó un navegador.
+
+= An upload was interrupted.
+Se interrumpió un envío.
+
+= Several wrong PINs were tried.
+Se probaron varios códigos erróneos.
+
+= Asked to find lyrics online.
+Se pidió buscar letras.
+
+= Waiting for a browser.
+Esperando un navegador.
+
+= Sending "%.100s" as a ZIP...
+Enviando «%.100s» en ZIP...
+
+= Changed the details of "%s".
+Datos de «%s» cambiados.
+
+= Saved the playlist "%s".
+Lista «%s» guardada.
+
+= Deleted the playlist "%s".
+Lista «%s» eliminada.
+
+= Made the folder "%s".
+Carpeta «%s» creada.
+
+= Renamed to "%s".
+Ahora se llama «%s».
+
+= Moved "%s".
+«%s» movido.
+
+= Couldn't write on the SD card.
+No se pudo escribir en la tarjeta SD.
+
+= The other 3DS sent something this app can't read.
+La otra 3DS envió algo ilegible.
+
+= The other 3DS sent less than it offered.
+La otra 3DS envió menos de lo ofrecido.
+
+= The 3DS didn't allow installing (%08lX).
+La 3DS no permitió instalar (%08lX).
+
+= The 3DS couldn't install it (%08lX).
+La 3DS no pudo instalarlo (%08lX).
+
+= Not enough memory to remember that.
+Falta memoria.
+
+= Not enough memory to remember them all.
+Falta memoria.
+
+= Not enough memory to queue this folder.
+Falta memoria.
+
+= Not enough memory to queue this playlist.
+Falta memoria.
+
+= Not enough memory to put them all back.
+Falta memoria.
+
+= Not enough memory to choose songs.
+Falta memoria.
+
+= Not enough memory to start the transfer.
+Falta memoria.
+
+= Not enough memory to start local wireless.
+Falta memoria.
+
+= Not enough memory to send these.
+Falta memoria.
+
+= Not enough memory to send these files.
+Falta memoria.
+
+= Not enough memory to receive these files.
+Falta memoria.
+
+= Not enough memory for the list of files.
+Falta memoria.
+
+= Not enough memory to change this file.
+Falta memoria.
+
+= The file is laid out in a way the app doesn't change safely.
+El archivo tiene una estructura que la app no cambia con seguridad.
+
+= Saved.
+Guardado.

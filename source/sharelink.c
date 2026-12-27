@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include "net.h"
+#include "lang.h"
 
 /*
  * Two ways across (see sharelink.h); share.c's engine runs over either through
@@ -422,7 +423,7 @@ static void peer_named(const unsigned char *frame, size_t len)
     memcpy(name, frame + 4, n);
     name[n] = '\0';
     lock();
-    snprintf(s.status.peer, sizeof s.status.peer, "%s", name[0] ? name : "A 3DS");
+    snprintf(s.status.peer, sizeof s.status.peer, "%s", name[0] ? name : T("A 3DS"));
     unlock();
 }
 
@@ -729,7 +730,7 @@ static void wifi_host(const WifiBeacon *wb, bool *joined, uint32_t now, uint32_t
     lock();
     s.status.phase = LINK_ACTIVE;
     if (!s.status.peer[0])
-        snprintf(s.status.peer, sizeof s.status.peer, "A 3DS");
+        snprintf(s.status.peer, sizeof s.status.peer, T("A 3DS"));
     unlock();
 }
 
@@ -795,8 +796,8 @@ static void run_sender(void)
             if (s.sender.state == SHARE_WAITING)
                 wifi_host(&wb, &joined, now, &last_beacon);
         } else if (s.tcp_closed) {
-            char why[160];
-            snprintf(why, sizeof why, "The connection to the other 3DS closed (it left, or its Wi-Fi went off). [%s]",
+            char why[320];
+            snprintf(why, sizeof why, T("The connection to the other 3DS closed (it left, or its Wi-Fi went off). [%s]"),
                      s.tcp_detail);
             sender_lost(why);
         }
@@ -935,7 +936,7 @@ static void run_receiver(void)
             s.receiver.state = SHARE_FAILED;
             s.receiver.progress.state = SHARE_FAILED;
             snprintf(s.receiver.progress.error, sizeof s.receiver.progress.error,
-                     "The connection to the other 3DS closed (it left, or its Wi-Fi went off). [%s]", s.tcp_detail);
+                     T("The connection to the other 3DS closed (it left, or its Wi-Fi went off). [%s]"), s.tcp_detail);
         }
         lock();
         s.status.progress = s.receiver.progress;

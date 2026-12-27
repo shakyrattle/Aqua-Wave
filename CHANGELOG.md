@@ -2,6 +2,13 @@
 
 What is new in each version. `make release` copies a version's part into its release notes.
 
+## 1.2.0
+
+- **Stereoscopic 3D:** raise the 3D slider and the upper screen gets depth: covers float in front, the line being sung comes forward, and most visualizers have their own layers. Themes can use it too.
+- **Your year in music:** your top songs, artists and albums and your hours month by month, as animated cards. Open it from Most played, and keep your top songs as a playlist.
+- **Languages:** French, Spanish, German, Italian and Japanese. The app follows the console's language; Settings > Appearance > Language changes it.
+- **What's new:** Settings > Help & about lists the changes in each version.
+
 ## 1.1.0
 
 - Home: Most played and Stats are now one card. It opens your listening time and your top songs, artists and albums; **Full list** (or Y) shows the songs as a list, with their usual options.

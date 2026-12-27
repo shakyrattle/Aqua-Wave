@@ -55,6 +55,17 @@ void ui_turn_begin(float cx, float cy, float angle);
 void ui_turn_end(void);
 uint32_t ui_with_alpha(uint32_t color, uint8_t alpha);
 
+/*
+ * Stereoscopic 3D: the upper screen is drawn once for each eye (ui_set_eye: -1 left, 1 right, times how far the 3D
+ * slider is up; 0 when it is off). What is drawn between ui_depth and ui_pop lies `depth` pixels behind the screen
+ * (or in front of it, below 0): each eye sees it that far to its own side. Keep it between -5 and 6, so eyes don't tire.
+ * A plain background stays at 0: a shifted one would leave a gap at the screen's edge, and nobody can see how deep a
+ * plain colour is.
+ */
+void ui_set_eye(float eye);
+float ui_eye(void);
+void ui_depth(float depth);
+
 /* ---- Shapes ---------------------------------------------------------------- */
 
 void ui_rect(float x, float y, float w, float h, uint32_t color);

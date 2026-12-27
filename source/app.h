@@ -30,6 +30,7 @@
 #include "listview.h"
 #include "lyrics.h"
 #include "panels.h"
+#include "recap.h"
 #include "player.h"
 #include "search.h"
 #include "stats.h"
@@ -56,6 +57,7 @@
 #define THEMES_DIR    "sdmc:/3ds/aqua-wave/themes"
 #define TIMING_FILE   "sdmc:/3ds/aqua-wave/timing.txt"
 #define STATS_FILE    "sdmc:/3ds/aqua-wave/songs.txt"
+#define YEARS_DIR     "sdmc:/3ds/aqua-wave/years"
 #define PLAYLIST_EXPORT_DIR MUSIC_ROOT "/Playlists"
 
 typedef enum {
@@ -151,6 +153,7 @@ typedef enum {
     SETTING_ACCENT,
     SETTING_LIST_STYLE,  /* library rows: Compact or Spaced */
     SETTING_CLOCK,       /* 24-hour or 12-hour clock */
+    SETTING_LANGUAGE,
     /* Music */
     SETTING_LIBRARY,
     SETTING_LYRICS,
@@ -165,6 +168,7 @@ typedef enum {
     SETTING_WELCOME,     /* shows the first-launch welcome again */
     SETTING_UPDATE,      /* a new version of the app */
     SETTING_UPDATES,     /* look for one by itself, once a day */
+    SETTING_CHANGES,     /* what is new in each version */
     SETTING_CREDITS,     /* who and what made the app */
     /* Battery saving */
     SETTING_SAVER,       /* every option below on or off */
@@ -377,7 +381,7 @@ typedef struct {
 /* One menu row, ready to draw. */
 typedef struct {
     char     label[PLAYLIST_NAME_MAX + 8];
-    char     detail[32];
+    char     detail[64];
     MenuIcon icon;
     bool     danger;   /* deleting: drawn in the error colour */
     bool     field;    /* editor field: label on the left, value after it */
@@ -405,7 +409,7 @@ typedef enum {
 } ToastKind;
 
 typedef struct {
-    char      text[160];
+    char      text[360];
     ToastKind kind;
     int       frames;  /* frames left on screen */
     int       total;   /* how many it started with */
@@ -579,6 +583,9 @@ typedef struct App {
     PlaylistStore playlists;
     unsigned playlists_generation;
     Stats    stats;                          /* play counts and favourites (STATS_FILE) */
+    Year     year;                           /* this year, month by month (YEARS_DIR) */
+    int      year_next;                      /* the year being changed to */
+    Recap    recap;                          /* Your year in music */
     bool     stats_saving;                   /* being written: the counts mustn't change until it is done */
     int      stats_save_frames;              /* changes are written this many frames after the last one */
     int     *auto_tracks[AUTO_COUNT];        /* the automatic playlists, as library track indexes */
@@ -719,7 +726,7 @@ typedef struct App {
         int  count, cap;
         bool want_all;             /* add every song once the library is ready */
     } lyrics_batch;              /* LyricsBatch */
-    char     lyrics_message[200];  /* how the last batch went, for the web page */
+    char     lyrics_message[400];  /* how the last batch went, for the web page */
     unsigned lyrics_finished;
 
     /* Move mode: one song of the shown playlist is picked up and follows the D-Pad or stylus. */
@@ -732,7 +739,7 @@ typedef struct App {
     bool    *select_on;            /* per row */
     int      select_rows;
     int      select_count;
-    char     select_title[32];     /* "3 songs chosen" */
+    char     select_title[64];     /* "3 songs chosen" */
 
     int      a_hold;               /* frames A has been held on a row with a menu; -1 once used */
     int      a_hold_row;
@@ -833,6 +840,7 @@ typedef struct App {
 
     /* Settings > Credits: a window whose list scrolls (screen_credits_height in screens.c) */
     bool     credits_open;
+    bool     credits_changes;      /* it shows What's new instead */
     float    credits_scroll;       /* pixels scrolled down */
     bool     touch_in_credits;
     float    credits_touch_y, credits_touch_scroll;
@@ -1006,6 +1014,12 @@ void app_effects_changed(App *app);
 void app_equalizer_changed(App *app);
 void app_count_listening(App *app); /* adds the time so far to the play counts */
 void app_play_top(App *app, int tab, int index); /* plays a song, or an artist's or album's songs, from Stats */
+/* A year's listening file. */
+void app_year_file(char *out, size_t size, int year);
+/* Makes a playlist of the songs played most that year. */
+bool app_save_year_playlist(App *app, const Year *year);
+/* The small cover of a track, as a slot for ui_home_cover_draw, or -1 when it has none (yet). */
+int  app_track_cover(const App *app, int track);
 void app_open_most_played(App *app); /* the automatic playlist as a list, from Stats */
 void app_toggle_play(App *app);
 void app_skip(App *app, int direction);

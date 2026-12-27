@@ -32,7 +32,7 @@ typedef struct {
     bool         same;      /* nothing newer than what is running */
     bool         missing;   /* there is a new one, but not of this kind */
     float        progress;  /* 0..1 */
-    char         error[120];
+    char         error[240];
 } UpdaterStatus;
 
 extern const char app_version[];  /* "1.0.0": VERSION in the Makefile */

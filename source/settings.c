@@ -1,4 +1,5 @@
 #include "settings.h"
+#include "lang.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +28,7 @@ void settings_defaults(Settings *s)
     s->even_volume = false;
     s->equalizer = EQ_OFF;
     s->seek_step = 10;
+    s->language = LANG_AUTO;
     s->clock_12h = false;
     s->list_spaced = false;
     s->visualizer = VIS_LYRICS;
@@ -156,6 +158,10 @@ static void apply_setting(Settings *s, const char *key, const char *value)
         for (int i = 0; i < SEEK_STEP_COUNT; i++)
             if (k_seek_steps[i] == v)
                 s->seek_step = v;
+    } else if (strcmp(key, "language") == 0) {
+        int language = lang_find(value);
+        if (language >= 0)
+            s->language = language;
     } else if (strcmp(key, "clock") == 0) {
         if (strcmp(value, "12h") == 0)
             s->clock_12h = true;
@@ -263,6 +269,7 @@ bool settings_format(const Settings *s, char *out, size_t out_size)
                            "equalizer = %s\n"
                            "equalizer_levels = %d %d %d %d %d\n"
                            "seek_step = %d\n"
+                           "language = %s\n"
                            "clock = %s\n"
                            "list_rows = %s\n"
                            "visualizer = %s%s\n"
@@ -283,7 +290,7 @@ bool settings_format(const Settings *s, char *out, size_t out_size)
                            k_equalizers[s->equalizer >= 0 && s->equalizer < EQ_COUNT ? s->equalizer : EQ_OFF],
                            s->eq_levels[0], s->eq_levels[1], s->eq_levels[2], s->eq_levels[3], s->eq_levels[4],
                            s->seek_step,
-                           s->clock_12h ? "12h" : "24h",
+                           lang_key(s->language), s->clock_12h ? "12h" : "24h",
                            s->list_spaced ? "spaced" : "compact",
                            s->visualizer == VIS_CUSTOM ? "theme:" : "",
                            s->visualizer == VIS_CUSTOM ? s->vis_theme : visualizer_key(s->visualizer),

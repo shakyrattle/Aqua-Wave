@@ -1,5 +1,6 @@
 #define _GNU_SOURCE /* strcasestr */
 #include "webserver.h"
+#include "lang.h"
 
 #include <arpa/inet.h>
 #include <dirent.h>
@@ -281,7 +282,7 @@ static void close_conn(WebServer *s, WebConn *c)
         c->upload = NULL;
         remove(c->upload_temp);
         s->upload_name[0] = '\0';
-        snprintf(s->last_event, sizeof s->last_event, "An upload was interrupted.");
+        snprintf(s->last_event, sizeof s->last_event, T("An upload was interrupted."));
     }
     reset_request(c);
     if (c->fd >= 0)
@@ -400,7 +401,7 @@ static void handle_login(WebServer *s, WebConn *c)
         if (++s->failed_logins >= LOGIN_ATTEMPTS) {
             s->failed_logins = 0;
             s->locked_until_ms = now + LOGIN_LOCK_MS;
-            snprintf(s->last_event, sizeof s->last_event, "Several wrong PINs were tried.");
+            snprintf(s->last_event, sizeof s->last_event, T("Several wrong PINs were tried."));
         }
         respond_error(c, 403, "That PIN isn't right. Check the code on the 3DS's lower screen.");
         return;
@@ -414,7 +415,7 @@ static void handle_login(WebServer *s, WebConn *c)
     snprintf(cookie, sizeof cookie, "Set-Cookie: mp_session=%s; Path=/; HttpOnly; SameSite=Strict\r\n", token);
     respond(c, 200, "application/json; charset=utf-8", "{\"ok\":true}", 11, cookie);
     s->last_authed_ms = now;
-    snprintf(s->last_event, sizeof s->last_event, "A browser connected.");
+    snprintf(s->last_event, sizeof s->last_event, T("A browser connected."));
 }
 
 /* ---- Folder listing ---------------------------------------------------------------------- */
@@ -574,7 +575,7 @@ static void note_edited(WebServer *s, const char *path)
 static void changed(WebServer *s, const char *fmt, const char *name)
 {
     s->changes++;
-    snprintf(s->last_event, sizeof s->last_event, fmt, name);
+    snprintf(s->last_event, sizeof s->last_event, T(fmt), name);
 }
 
 /* ---- Saving folders as ZIP archives ----------------------------------------------------- */
@@ -740,7 +741,7 @@ static void handle_archive(WebServer *s, WebConn *c, const char *full, bool at_r
     c->out_sent = 0;
     c->zip = z;
     c->state = CONN_RESPONSE;
-    snprintf(s->last_event, sizeof s->last_event, "Sending \"%.100s\" as a ZIP...", archive);
+    snprintf(s->last_event, sizeof s->last_event, T("Sending \"%.100s\" as a ZIP..."), archive);
 }
 
 /* ---- Song details ---------------------------------------------------------------------- */
@@ -1062,7 +1063,7 @@ static void handle_lyrics(WebServer *s, WebConn *c)
         s->lyrics_request.replace |= replace[0] == '1';
         s->lyrics_request.stop = false;
         s->lyrics_pending = true;
-        snprintf(s->last_event, sizeof s->last_event, "Asked to find lyrics online.");
+        snprintf(s->last_event, sizeof s->last_event, T("Asked to find lyrics online."));
     }
     Str json = { 0 };
     lyrics_status_json(s, &json);
@@ -1396,7 +1397,7 @@ static void begin_request(WebServer *s, WebConn *c, size_t header_end)
         text_copy(s->upload_name, sizeof s->upload_name, name);
         s->upload_done = 0;
         s->upload_total = c->content_length;
-        snprintf(s->last_event, sizeof s->last_event, "Receiving \"%s\"...", name);
+        snprintf(s->last_event, sizeof s->last_event, T("Receiving \"%s\"..."), name);
         if (extra > (size_t)c->content_length)
             extra = (size_t)c->content_length;
         if (extra > 0 && fwrite(start, 1, extra, c->upload) != extra) {
@@ -1640,7 +1641,7 @@ bool webserver_start(WebServer *s, const WebServerConfig *config, int port)
     socklen_t len = sizeof addr;
     s->port = getsockname(s->listen_fd, (struct sockaddr *)&addr, &len) == 0 ? ntohs(addr.sin_port) : port;
     set_nonblocking(s->listen_fd);
-    snprintf(s->last_event, sizeof s->last_event, "Waiting for a browser.");
+    snprintf(s->last_event, sizeof s->last_event, T("Waiting for a browser."));
     return true;
 }
 

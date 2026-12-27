@@ -56,7 +56,7 @@ That is a purple sky, a circle that swells with the bass, and the song's title, 
 | --- | --- |
 | `name` | Shown in the app |
 | `author`, `about` | For people who read the file |
-| `format` | `1` |
+| `format` | `1`, or `2` to use `depth` (Aqua Wave 1.2.0 and later; older versions say they are too old for the theme) |
 | `preview` | A PNG in the folder to show under Visualizer. It is drawn 136 × 82 or smaller, so 272 × 164 is plenty; the name covers its bottom edge. |
 | `background` | `dark` or `light` if the theme always is, so the clock stays readable. `auto` (the default) follows the app's look. |
 
@@ -81,6 +81,7 @@ For all of them:
 | `w`, `h` | Size | As far as the right and bottom edges |
 | `alpha` | From 0 (not visible) to 1 | 1 |
 | `angle` | Turns it round its middle, in radians (`pi` is half a turn). Not for lines and circles. | 0 |
+| `depth` | With the 3D slider up: how far behind the screen the layer lies (up to 6), or in front of it below 0 (down to -5). Needs `format = 2`. Leave plain backgrounds at 0, and make pictures that reach the edges a little wider than the screen, or a gap shows there. | 0 |
 | `show` | Drawn only when this isn't 0: `show = dark`, `show = level > 0.5` | Always |
 | `count` | Draws it this many times (up to 512). `i` is 0 for the first, 1 for the second... and `n` is how many. | 1 |
 | `each` | Draws it for each particle of this kind (see below) | |

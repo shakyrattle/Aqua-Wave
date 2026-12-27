@@ -1,5 +1,14 @@
 #include "app.h"
 
+#ifdef __3DS__
+#include "lang_de_txt.h"
+#include "lang_es_txt.h"
+#include "lang_fr_txt.h"
+#include "lang_it_txt.h"
+#include "lang_ja_txt.h"
+#endif
+#include "lang.h"
+
 #include <dirent.h>
 #include <errno.h>
 #include <math.h>
@@ -15,6 +24,7 @@
 #include "screens.h"
 #include "net.h"
 #include "tagwrite.h"
+#include "lang.h"
 #include "welcome.h"
 #include "worker.h"
 #include "textutil.h"
@@ -169,7 +179,7 @@ static void show_toast(App *app, ToastKind kind, const char *fmt, ...)
 {
     va_list args;
     va_start(args, fmt);
-    vsnprintf(app->toast.text, sizeof app->toast.text, fmt, args);
+    vsnprintf(app->toast.text, sizeof app->toast.text, T(fmt), args);
     va_end(args);
     app->toast.kind = kind;
     app->toast.frames = app->toast.total = TOAST_FRAMES;
@@ -623,6 +633,36 @@ static void stats_changed(App *app)
     app->stats_save_frames = 90; /* written a moment later, so several changes go in one write */
 }
 
+void app_year_file(char *out, size_t size, int year)
+{
+    snprintf(out, size, YEARS_DIR "/%d.txt", year);
+}
+
+/* Another year began (or the console's date was changed): writes the old one and reads the new one. */
+static void change_year_job(void *arg)
+{
+    App *app = arg;
+    char file[96];
+    app_year_file(file, sizeof file, app->year.year);
+    if (app->year.dirty && !year_save(&app->year, file))
+        return; /* tried again */
+    app_year_file(file, sizeof file, app->year_next);
+    year_load(&app->year, file, app->year_next);
+}
+
+/* Which month it is; false while the year is being changed. */
+static bool this_year(App *app, int *month)
+{
+    int year;
+    year_date((long long)time(NULL), &year, month);
+    if (year == app->year.year)
+        return true;
+    app->year_next = year;
+    if (!files_busy())
+        app->stats_saving = files_start(change_year_job, app);
+    return false;
+}
+
 /* Counts a play once the song has played half way (or four minutes); a song started again counts again. */
 static void count_plays(App *app)
 {
@@ -643,17 +683,21 @@ static void count_plays(App *app)
     uint32_t need = duration / 2u;
     if (need > 240000u)
         need = 240000u;
-    if (pos < need || app->stats_saving)
+    int month;
+    if (pos < need || app->stats_saving || !this_year(app, &month))
         return;
     app->counted = true;
+    year_count_play(&app->year, t->path, month);
     if (stats_count_play(&app->stats, t->path, (long long)time(NULL)))
         stats_changed(app);
 }
 
 void app_count_listening(App *app)
 {
-    if (app->listen_ms < 1000u || app->stats_saving)
+    int month;
+    if (app->listen_ms < 1000u || app->stats_saving || !this_year(app, &month))
         return;
+    year_add_time(&app->year, app->listen_path, month, app->listen_ms / 1000u);
     if (stats_add_time(&app->stats, app->listen_path, app->listen_ms / 1000u, (long long)time(NULL)) &&
         app->stats_save_frames <= 0)
         stats_changed(app);
@@ -684,7 +728,11 @@ static void time_listening(App *app)
 static void stats_job(void *arg)
 {
     App *app = arg;
+    char file[96];
     stats_save(&app->stats, STATS_FILE);
+    app_year_file(file, sizeof file, app->year.year);
+    if (app->year.dirty)
+        year_save(&app->year, file);
 }
 
 static void save_stats_soon(App *app)
@@ -693,11 +741,11 @@ static void save_stats_soon(App *app)
         if (files_busy())
             return;
         app->stats_saving = false;
-        if (app->stats.dirty)
+        if (app->stats.dirty || app->year.dirty)
             app->stats_save_frames = 600; /* it couldn't be written: try again later */
         return;
     }
-    if (!app->stats.dirty || app->stats_save_frames <= 0)
+    if ((!app->stats.dirty && !app->year.dirty) || app->stats_save_frames <= 0)
         return;
     app->stats_save_frames -= app->frame_steps > 0 ? app->frame_steps : 1;
     if (app->stats_save_frames > 0)
@@ -847,7 +895,7 @@ float app_row_height(const App *app)
 
 static void count_text(char *out, size_t size, int count, const char *one, const char *many)
 {
-    snprintf(out, size, "%d %s", count, count == 1 ? one : many);
+    snprintf(out, size, "%d %s", count, TN(one, many, count));
 }
 
 static void track_row(const App *app, int track, const char *detail, ListRow *row);
@@ -901,9 +949,9 @@ static void search_row(const App *app, int index, ListRow *row)
         row->icon = ROW_ICON_SEARCH;
         copy_text(row->title, sizeof row->title, app->search_query);
         if (r->count == 0)
-            copy_text(row->detail, sizeof row->detail, "Nothing found");
+            copy_text(row->detail, sizeof row->detail, T("Nothing found"));
         else
-            snprintf(row->detail, sizeof row->detail, r->more ? "%d+ found" : "%d found", r->count);
+            snprintf(row->detail, sizeof row->detail, T(r->more ? "%d+ found" : "%d found"), r->count);
         return;
     }
     bool artist = false;
@@ -935,7 +983,7 @@ static void home_row(const App *app, int index, ListRow *row)
 
     row->icon = icons[index];
     row->chevron = true;
-    copy_text(row->title, sizeof row->title, titles[index]);
+    copy_text(row->title, sizeof row->title, T(titles[index]));
     if (index == HOME_FOLDERS)
         return;
     if (index == HOME_PLAYLISTS) {
@@ -973,7 +1021,7 @@ static void playlist_list_row(const App *app, int index, ListRow *row)
 {
     if (index == 0) {
         row->icon = ROW_ICON_NEW;
-        copy_text(row->title, sizeof row->title, "New playlist");
+        copy_text(row->title, sizeof row->title, T("New playlist"));
         return;
     }
     const Playlist *pl = &app->playlists.lists[index - 1];
@@ -1049,7 +1097,7 @@ void app_list_row(const App *app, int index, ListRow *row)
     case VIEW_ARTISTS:
         row->icon = ROW_ICON_ARTIST;
         row->chevron = true;
-        copy_text(row->title, sizeof row->title, lib->artists[index].name);
+        copy_text(row->title, sizeof row->title, T(lib->artists[index].name));
         count_text(row->detail, sizeof row->detail, lib->artists[index].count, "song", "songs");
         break;
     case VIEW_ARTIST_SONGS: {
@@ -1061,7 +1109,7 @@ void app_list_row(const App *app, int index, ListRow *row)
         row->icon = ROW_ICON_ALBUM;
         row->chevron = true;
         copy_text(row->title, sizeof row->title, lib->albums[index].name);
-        copy_text(row->detail, sizeof row->detail, lib->albums[index].detail);
+        copy_text(row->detail, sizeof row->detail, T(lib->albums[index].detail));
         break;
     case VIEW_ALBUM_SONGS: {
         /* Mixed albums show who sings each song. */
@@ -1091,7 +1139,7 @@ void app_list_row(const App *app, int index, ListRow *row)
         if (app->nav[app->nav_depth - 1].group == AUTO_MOST_PLAYED) {
             char plays[24];
             int n = stats_plays(&app->stats, t->path);
-            snprintf(plays, sizeof plays, n == 1 ? "1 play" : "%d plays", n);
+            snprintf(plays, sizeof plays, TN("%d play", "%d plays", n), n);
             track_row(app, track, plays, row);
         } else {
             track_row(app, track, t->artist[0] ? t->artist : "Unknown Artist", row);
@@ -1207,7 +1255,7 @@ bool app_undo_shown(const App *app)
 {
     const Undo *u = &app->undo;
     if (!app->toast.undo || app->toast.frames <= 0 || app->menu_open || app->sleep_open || app->settings_open ||
-        app->help_open || app->credits_open || app->welcome_open || app->transfer_open || app->share_open ||
+        app->help_open || app->credits_open || app->recap.open || app->welcome_open || app->transfer_open || app->share_open ||
         app->vis_open || app->reorder_active || app->select_active || app->queue_moving || app->panel.open)
         return false;
     /* Another queue by now: those songs have no place in it. */
@@ -1763,14 +1811,14 @@ static void poll_audio(App *app)
         if (++app->failures_in_row >= p->count) {
             player_set_status(p, PLAYBACK_PAUSED);
             show_toast(app, TOAST_ERROR, "None of these songs could be played. %s",
-                       decoder_error_text(app->audio.error));
+                       T(decoder_error_text(app->audio.error)));
             return;
         }
         char title[40];
         copy_text(title, sizeof title - 3, track ? track->title : "");
         if (track && strlen(track->title) > strlen(title))
             strcat(title, "...");
-        show_toast(app, TOAST_WARNING, "Skipped \"%s\": %s.", title, skip_reason(app->audio.error));
+        show_toast(app, TOAST_WARNING, "Skipped \"%s\": %s.", title, T(skip_reason(app->audio.error)));
         player_next(p);
         play_current(app);
     }
@@ -2875,7 +2923,7 @@ static void take_theme(App *app)
     if (!t) {
         app->theme_failed = true;
         char text[VT_ERROR_MAX + 40];
-        snprintf(text, sizeof text, "This theme has a problem. %s.", app->theme_load.error);
+        snprintf(text, sizeof text, T("This theme has a problem. %s."), app->theme_load.error);
         show_toast(app, TOAST_ERROR, text);
         return;
     }
@@ -3619,10 +3667,10 @@ static void finish_lyrics_batch(App *app)
     int got = app->lyrics_batch.words + app->lyrics_batch.lines + app->lyrics_batch.plain;
     if (app->lyrics_batch.network_failed)
         snprintf(app->lyrics_message, sizeof app->lyrics_message,
-                 "Lyrics: the service couldn't be reached, stopped. Found %d before that.", got);
+                 T("Lyrics: the service couldn't be reached, stopped. Found %d before that."), got);
     else
         snprintf(app->lyrics_message, sizeof app->lyrics_message,
-                 "Lyrics: found %d of %d songs looked up (%d word-by-word, %d synced, %d plain).", got,
+                 T("Lyrics: found %d of %d songs looked up (%d word-by-word, %d synced, %d plain)."), got,
                  app->lyrics_batch.missing, app->lyrics_batch.words, app->lyrics_batch.lines, app->lyrics_batch.plain);
     show_toast(app, app->lyrics_batch.network_failed ? TOAST_ERROR : TOAST_INFO, "%s", app->lyrics_message);
     app->lyrics_finished++;
@@ -3661,7 +3709,7 @@ static void update_lyrics_jobs(App *app)
             copy_text(title, sizeof title, app->lyrics_job.title);
             switch (result) {
             case LRCLIB_SAVED:
-                show_toast(app, TOAST_INFO, "Found %s lyrics for \"%s\".", found_words(app->lyrics_job.found), title);
+                show_toast(app, TOAST_INFO, "Found %s lyrics for \"%s\".", T(found_words(app->lyrics_job.found)), title);
                 break;
             case LRCLIB_NOT_FOUND:
                 show_toast(app, TOAST_INFO, "No lyrics found online for \"%s\".", title);
@@ -3802,7 +3850,11 @@ static int row_cover_track(const App *app, int row)
 
 int app_row_cover(const App *app, int row)
 {
-    int track = row_cover_track(app, row);
+    return app_track_cover(app, row_cover_track(app, row));
+}
+
+int app_track_cover(const App *app, int track)
+{
     for (int i = 0; track >= 0 && i < UI_LIST_COVERS; i++)
         if (app->list_covers[i].track == track)
             return app->list_covers[i].ok ? UI_LIST_COVER + i : -1;
@@ -3812,14 +3864,17 @@ int app_row_cover(const App *app, int row)
 /* The covers of the album rows in view, one at a time; the ones seen longest ago make room. */
 static void update_list_covers(App *app)
 {
-    if ((app_view(app) != VIEW_ALBUMS && app_view(app) != VIEW_SEARCH) || app->now_open || app->settings_open ||
-        app->queue_open || app->list.row_height <= 0.0f)
+    int tops[RECAP_TOP * 3];
+    bool recap = app->recap.open;
+    if (!recap && ((app_view(app) != VIEW_ALBUMS && app_view(app) != VIEW_SEARCH) || app->now_open || app->settings_open ||
+                   app->queue_open || app->list.row_height <= 0.0f))
         return;
-    int first = (int)(app->list.scroll / app->list.row_height);
-    int last = (int)((app->list.scroll + LIST_H) / app->list.row_height);
+    int first = recap ? 0 : (int)(app->list.scroll / app->list.row_height);
+    int last = recap ? recap_cover_tracks(app, tops, RECAP_TOP * 3) - 1
+                     : (int)((app->list.scroll + LIST_H) / app->list.row_height);
     int want = -1;
     for (int row = first < 0 ? 0 : first; row <= last; row++) {
-        int track = row_cover_track(app, row);
+        int track = recap ? tops[row] : row_cover_track(app, row);
         if (track < 0)
             continue;
         bool have = false;
@@ -4519,7 +4574,7 @@ static void sort_playlist(App *app, int index, PlaylistSort by)
     if (!playlists_save(&app->playlists, index, &app->library))
         show_toast(app, TOAST_ERROR, "Couldn't save \"%s\" to the SD card.", pl->name);
     else
-        show_toast(app, TOAST_INFO, "Sorted by %s. Hold A on a song and choose Move to fine-tune.", words[by]);
+        show_toast(app, TOAST_INFO, "Sorted by %s. Hold A on a song and choose Move to fine-tune.", T(words[by]));
     on_playlists_changed(app, -1);
 }
 
@@ -4528,9 +4583,9 @@ static void sort_playlist(App *app, int index, PlaylistSort by)
 static void select_title(App *app)
 {
     if (app->select_count == 0)
-        copy_text(app->select_title, sizeof app->select_title, "Choose songs");
+        copy_text(app->select_title, sizeof app->select_title, T("Choose songs"));
     else
-        snprintf(app->select_title, sizeof app->select_title, app->select_count == 1 ? "%d song chosen" : "%d songs chosen",
+        snprintf(app->select_title, sizeof app->select_title, TN("%d song chosen", "%d songs chosen", app->select_count),
                  app->select_count);
 }
 
@@ -4771,7 +4826,7 @@ static void show_tag_editor(App *app, int selected)
         menu_add(app, MENU_ACT_EDIT_FIELD, f);
     menu_add(app, MENU_ACT_SAVE_TAGS, 0);
     menu_add(app, MENU_ACT_CANCEL, 1);
-    show_menu(app, "Edit details");
+    show_menu(app, T("Edit details"));
     listview_select(&app->menu_list, selected);
 }
 
@@ -4918,7 +4973,7 @@ static void finish_tag_save(App *app)
         }
     }
     if (result != TAGWRITE_OK) {
-        show_toast(app, TOAST_ERROR, "Couldn't save: %s", tagwrite_error_text(result));
+        show_toast(app, TOAST_ERROR, "Couldn't save: %s", T(tagwrite_error_text(result)));
         return;
     }
     int index = library_find(lib, app->tag_job.path);
@@ -4971,7 +5026,7 @@ static void open_picker(App *app)
 {
     app->menu_pick = true;
     app->menu_item_count = 0;
-    show_menu(app, "Add to playlist");
+    show_menu(app, T("Add to playlist"));
 }
 
 static bool row_has_menu(const App *app, int row)
@@ -5135,7 +5190,7 @@ void app_menu_row(const App *app, int index, MenuRow *row)
     row->icon = MENU_ICON_NONE;
     if (app->menu_pick) {
         if (index == 0) {
-            copy_text(row->label, sizeof row->label, "New playlist...");
+            copy_text(row->label, sizeof row->label, T("New playlist..."));
             row->icon = MENU_ICON_ADD;
         } else if (index - 1 < app->playlists.own_count) {
             const Playlist *pl = &app->playlists.lists[index - 1];
@@ -5206,7 +5261,7 @@ void app_menu_row(const App *app, int index, MenuRow *row)
     }
     default:                      break;
     }
-    copy_text(row->label, sizeof row->label, label);
+    copy_text(row->label, sizeof row->label, T(label));
 }
 
 /* Remembers songs of Up Next that are about to be removed, for Undo. */
@@ -5269,7 +5324,7 @@ static void run_menu_row(App *app, int index)
         return;
     case MENU_ACT_SORT: {
         char title[PLAYLIST_NAME_MAX + 16];
-        snprintf(title, sizeof title, "Sort \"%s\" by", app->playlists.lists[list].name);
+        snprintf(title, sizeof title, T("Sort \"%s\" by"), app->playlists.lists[list].name);
         app->menu_item_count = 0;
         for (int by = 0; by < PLAYLIST_SORT_COUNT; by++)
             menu_add(app, MENU_ACT_SORT_BY, by);
@@ -5278,7 +5333,7 @@ static void run_menu_row(App *app, int index)
     }
     case MENU_ACT_DELETE: {
         char title[PLAYLIST_NAME_MAX + 16];
-        snprintf(title, sizeof title, "Delete \"%s\"?", app->playlists.lists[list].name);
+        snprintf(title, sizeof title, T("Delete \"%s\"?"), app->playlists.lists[list].name);
         app->menu_item_count = 0;
         menu_add(app, MENU_ACT_CONFIRM_DELETE, 0);
         menu_add(app, MENU_ACT_CANCEL, 0);
@@ -5468,7 +5523,7 @@ static void open_queue_menu(App *app, int row)
     add_favorite_action(app);
     if (queue_rows(app) > 1)
         menu_add(app, MENU_ACT_QUEUE_CLEAR, 0);
-    show_menu(app, t ? t->title : "Up Next");
+    show_menu(app, t ? t->title : T("Up Next"));
 }
 
 /* "Play next" / "Add to the queue" from a list's options. Nothing playing: they start playing. */
@@ -6269,16 +6324,19 @@ static void open_help(App *app)
     cancel_touch(app);
 }
 
-static void open_credits(App *app)
+static void open_credits(App *app, bool changes)
 {
+    if (changes)
+        screen_read_changes();
     app->credits_open = true;
+    app->credits_changes = changes;
     app->credits_scroll = 0.0f;
     cancel_touch(app);
 }
 
 static void scroll_credits(App *app, float to)
 {
-    float most = screen_credits_height() - CREDITS_VIEW_H;
+    float most = screen_credits_height(app) - CREDITS_VIEW_H;
     app->credits_scroll = to < 0.0f ? 0.0f : (to > most ? (most > 0.0f ? most : 0.0f) : to);
 }
 
@@ -6290,7 +6348,7 @@ typedef struct {
 
 static const SettingsPageInfo k_settings_pages[SETTINGS_PAGE_COUNT] = {
     [SETTINGS_PAGE_MAIN]    = { "Settings", SETTING_CAT_LOOK, SETTING_CAT_ABOUT - SETTING_CAT_LOOK + 1 },
-    [SETTINGS_PAGE_LOOK]    = { "Appearance", SETTING_THEME, SETTING_CLOCK - SETTING_THEME + 1 },
+    [SETTINGS_PAGE_LOOK]    = { "Appearance", SETTING_THEME, SETTING_LANGUAGE - SETTING_THEME + 1 },
     [SETTINGS_PAGE_MUSIC]   = { "Music", SETTING_LIBRARY, SETTING_SEEK - SETTING_LIBRARY + 1 },
     [SETTINGS_PAGE_CONNECT] = { "Connections", SETTING_TRANSFER, SETTING_RECEIVE - SETTING_TRANSFER + 1 },
     [SETTINGS_PAGE_BATTERY] = { "Battery saving", SETTING_SAVER, SETTING_COUNT - SETTING_SAVER },
@@ -6424,6 +6482,47 @@ static void set_clock_12h(App *app, bool on)
         return;
     app->settings.clock_12h = on;
     app->settings_dirty = true;
+}
+
+/* The console's language, when the app has it. */
+static int console_language(void)
+{
+    int language = LANG_ENGLISH;
+#ifdef __3DS__
+    static const uint8_t of[] = {
+        [CFG_LANGUAGE_JP] = LANG_JAPANESE, [CFG_LANGUAGE_EN] = LANG_ENGLISH, [CFG_LANGUAGE_FR] = LANG_FRENCH,
+        [CFG_LANGUAGE_DE] = LANG_GERMAN,   [CFG_LANGUAGE_IT] = LANG_ITALIAN, [CFG_LANGUAGE_ES] = LANG_SPANISH,
+    };
+    u8 is = CFG_LANGUAGE_EN;
+    if (R_SUCCEEDED(cfguInit())) {
+        if (R_SUCCEEDED(CFGU_GetSystemLanguage(&is)) && is < sizeof of && of[is])
+            language = of[is];
+        cfguExit();
+    }
+#endif
+    return language;
+}
+
+static void apply_language(App *app)
+{
+    static const struct {
+        const unsigned char *file;
+        const size_t        *size;
+    } files[LANG_COUNT] = {
+        [LANG_FRENCH] = { lang_fr_txt, &lang_fr_txt_size },   [LANG_SPANISH] = { lang_es_txt, &lang_es_txt_size },
+        [LANG_GERMAN] = { lang_de_txt, &lang_de_txt_size },   [LANG_ITALIAN] = { lang_it_txt, &lang_it_txt_size },
+        [LANG_JAPANESE] = { lang_ja_txt, &lang_ja_txt_size },
+    };
+    int language = app->settings.language == LANG_AUTO ? console_language() : app->settings.language;
+    if (!lang_use(language, (const char *)files[language].file, files[language].file ? *files[language].size : 0))
+        lang_use(LANG_ENGLISH, NULL, 0);
+}
+
+static void set_language(App *app, int language)
+{
+    app->settings.language = (language + LANG_COUNT) % LANG_COUNT;
+    app->settings_dirty = true;
+    apply_language(app);
 }
 
 /* Songs are measured when they are opened, so it starts with the next one. */
@@ -6573,6 +6672,9 @@ static void change_setting(App *app, int row, int delta)
     case SETTING_CLOCK:
         set_clock_12h(app, delta > 0);
         break;
+    case SETTING_LANGUAGE:
+        set_language(app, app->settings.language + delta);
+        break;
     case SETTING_LIST_STYLE:
         set_list_spaced(app, delta > 0);
         break;
@@ -6615,6 +6717,9 @@ static void activate_setting(App *app, int row)
     case SETTING_CLOCK:
         set_clock_12h(app, !app->settings.clock_12h);
         break;
+    case SETTING_LANGUAGE:
+        set_language(app, app->settings.language + 1);
+        break;
     case SETTING_LIST_STYLE:
         set_list_spaced(app, !app->settings.list_spaced);
         break;
@@ -6643,8 +6748,11 @@ static void activate_setting(App *app, int row)
     case SETTING_UPDATES:
         set_updates(app, !app->settings.updates);
         break;
+    case SETTING_CHANGES:
+        open_credits(app, true);
+        break;
     case SETTING_CREDITS:
-        open_credits(app);
+        open_credits(app, false);
         break;
     default:
         break;
@@ -6711,6 +6819,7 @@ static void tap_setting(App *app, int row, float x, float y)
     case SETTING_CAT_ABOUT:
     case SETTING_BATTERY:
     case SETTING_LIBRARY:
+    case SETTING_LANGUAGE:
     case SETTING_EQUALIZER:
     case SETTING_LYRICS:
     case SETTING_TRANSFER:
@@ -6718,6 +6827,7 @@ static void tap_setting(App *app, int row, float x, float y)
     case SETTING_HELP:
     case SETTING_WELCOME:
     case SETTING_UPDATE:
+    case SETTING_CHANGES:
     case SETTING_CREDITS:
         activate_setting(app, row);
         break;
@@ -6889,6 +6999,30 @@ void app_play_top(App *app, int tab, int index)
         const LibraryGroup *g = &lib->albums[index];
         play_library_list(app, PLAY_CONTEXT_ALBUM, g->name, g->name, g->tracks, g->count, 0);
     }
+}
+
+bool app_save_year_playlist(App *app, const Year *year)
+{
+    enum { SONGS = 50 };
+    int tracks[SONGS];
+    int n = year_top_tracks(year, &app->library, tracks, SONGS);
+    char name[PLAYLIST_NAME_MAX];
+    snprintf(name, sizeof name, T("My %d"), year->year);
+    int index = n > 0 ? playlists_create(&app->playlists, name, &app->library) : -1;
+    if (index < 0) {
+        show_toast(app, TOAST_ERROR, "Couldn't save the playlist to the SD card.");
+        return false;
+    }
+    for (int i = 0; i < n; i++)
+        playlist_add(&app->playlists.lists[index], app->library.tracks[tracks[i]].path);
+    bool ok = playlists_save(&app->playlists, index, &app->library);
+    copy_text(name, sizeof name, app->playlists.lists[index].name);
+    if (ok)
+        show_toast(app, TOAST_INFO, n == 1 ? "Made \"%s\" with this song." : "Made \"%s\" with %d songs.", name, n);
+    else
+        show_toast(app, TOAST_ERROR, "Couldn't save \"%s\" to the SD card.", name);
+    on_playlists_changed(app, -1);
+    return ok;
 }
 
 void app_open_most_played(App *app)
@@ -7182,6 +7316,11 @@ static void handle_touch(App *app, const AppInput *in)
 
     if (app->welcome_open) {
         welcome_touch(app, started, ended, x, y);
+        return;
+    }
+
+    if (app->recap.open) {
+        recap_touch(app, started, ended, x, y);
         return;
     }
 
@@ -7931,7 +8070,7 @@ static unsigned state_signature(const App *app)
         app_view(app), app->nav_depth, app->list.count, app->list.selected, (int)app->list.scroll,
         app->list.pressed_row, app->settings_list.selected, (int)app->settings_list.scroll,
         app->settings_list.pressed_row, app->settings_open, app->now_open, app->help_open,
-        app->credits_open, (int)app->credits_scroll,
+        app->credits_open, app->credits_changes, (int)app->credits_scroll,
         app->welcome_open, app->welcome_step, app->welcome_choice, app->welcome_pressed, app->welcome_lyrics,
         app->toast.frames > 0, (int)hash_text(app->toast.text), (int)app->audio.state, app->audio.paused,
         (int)(app_position_ms(app) / 1000u), (int)app_duration_ms(app), app->player.index,
@@ -7954,7 +8093,7 @@ static unsigned state_signature(const App *app)
         app->menu_open, app->menu_pick, app->reorder_active, app->scrub_list, (int)hash_text(app->scrub_initial), app->menu_list.selected, (int)app->menu_list.scroll,
         app->menu_list.pressed_row, app->menu_item_count, (int)app->playlists.generation,
         app->search.count, (int)hash_text(app->search_query), app->home_pressed, (int)app->stats.generation,
-        (int)app->settings.list_spaced, home_covers_shown(app),
+        (int)app->settings.list_spaced, app->settings.language, home_covers_shown(app),
         (int)hash_text(app->menu_title), app->transfer_open, (int)app->transfer_status.state,
         app->transfer_status.browser_connected, (int)(app->transfer_status.upload_done >> 15),
         app->transfer_status.files_received, app->transfer_status.changes,
@@ -7969,7 +8108,7 @@ static unsigned state_signature(const App *app)
         (int)app->share_status.found[0].code, (int)app->share_status.found[1].code, (int)app->share_status.found[2].code,
         (int)(app->share_speed / 4096.0f), (int)hash_text(app->share_playlist),
     };
-    unsigned h = 2166136261u ^ panel_signature(app);
+    unsigned h = 2166136261u ^ panel_signature(app) ^ recap_signature(app);
     for (size_t i = 0; i < sizeof values / sizeof values[0]; i++)
         h = (h ^ (unsigned)values[i]) * 16777619u;
     for (int i = 0; i < BTN_COUNT; i++)
@@ -8023,6 +8162,7 @@ void app_init(App *app, bool audio_ok)
     /* A missing or unreadable settings file simply means defaults. */
     settings_defaults(&app->settings);
     settings_load(&app->settings, SETTINGS_FILE);
+    apply_language(app);
     audio_set_sound(app->settings.even_volume, app->settings.equalizer, app->settings.eq_levels);
     effects_defaults(&app->effects);
     audio_set_effects(&app->effects);
@@ -8061,6 +8201,18 @@ void app_init(App *app, bool audio_ok)
 #define SPLASH_MIN_MS   900  /* shorter would only be a flicker */
 #define SPLASH_MAX_MS   6000
 
+static void load_stats(App *app)
+{
+    int year, month;
+    char file[96];
+    year_date((long long)time(NULL), &year, &month);
+    app_year_file(file, sizeof file, year);
+    stats_load(&app->stats, STATS_FILE);
+    year_load(&app->year, file, year);
+    if (app->year.count == 0)
+        year_seed(&app->year, &app->stats, year_start(year)); /* what was counted before months were */
+}
+
 /* One thing a frame, so the splash screen keeps moving. */
 static void load_more(App *app)
 {
@@ -8068,7 +8220,7 @@ static void load_more(App *app)
     case 0:
         break; /* the first picture first */
     case 1:
-        stats_load(&app->stats, STATS_FILE);
+        load_stats(app);
         break;
     case 2:
         find_themes(app);
@@ -8168,9 +8320,11 @@ void app_exit(App *app)
     search_free(&app->search);
     app->stats_saving = false;
     app_count_listening(app);
-    if (app->stats.dirty)
-        stats_save(&app->stats, STATS_FILE);
+    if (app->stats.dirty || app->year.dirty)
+        stats_job(app);
     stats_free(&app->stats);
+    year_free(&app->year);
+    year_free(&app->recap.other);
     for (int k = 0; k < AUTO_COUNT; k++)
         free(app->auto_tracks[k]);
     library_free(&app->library);
@@ -8300,6 +8454,7 @@ void app_update(App *app, const AppInput *input)
     }
 
     panel_update(app);
+    recap_update(app);
     perf_part(app, "last session");
 
     poll_audio(app);
@@ -8382,6 +8537,8 @@ void app_update(App *app, const AppInput *input)
         handle_help_keys(app, input);
     else if (app->credits_open)
         handle_credits_keys(app, input);
+    else if (app->recap.open)
+        recap_keys(app, input);
     else if (app->panel.open)
         panel_keys(app, input);
     else if (app->menu_open)
@@ -8430,6 +8587,7 @@ void app_update(App *app, const AppInput *input)
         listview_update(&app->queue_list);
         update_animations(app);
         panel_animate(app);
+        recap_animate(app);
     }
     perf_part(app, "lists and animations");
 

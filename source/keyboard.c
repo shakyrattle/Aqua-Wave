@@ -3,15 +3,17 @@
 #include <3ds.h>
 #include <string.h>
 
+#include "lang.h"
+
 bool keyboard_input(const char *hint, const char *initial, int max_chars, KeyboardKind kind, char *out,
                     size_t out_size)
 {
     SwkbdState kb;
     swkbdInit(&kb, kind == KEYBOARD_NUMBER ? SWKBD_TYPE_NUMPAD : SWKBD_TYPE_NORMAL, 2, max_chars);
-    swkbdSetHintText(&kb, hint);
+    swkbdSetHintText(&kb, T(hint));
     swkbdSetInitialText(&kb, initial ? initial : "");
     swkbdSetValidation(&kb, kind == KEYBOARD_NAME ? SWKBD_NOTEMPTY_NOTBLANK : SWKBD_ANYTHING, 0, 0);
-    swkbdSetButton(&kb, SWKBD_BUTTON_LEFT, "Cancel", false);
+    swkbdSetButton(&kb, SWKBD_BUTTON_LEFT, T("Cancel"), false);
     swkbdSetButton(&kb, SWKBD_BUTTON_RIGHT, "OK", true);
 
     char buf[256];

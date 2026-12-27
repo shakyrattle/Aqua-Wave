@@ -10,6 +10,7 @@
 
 #include "net.h"
 #include "textutil.h"
+#include "lang.h"
 
 #define STACK        (128 * 1024) /* HTTPS needs a lot */
 #define DEFAULT_PATH "sdmc:/3ds/aqua-wave.3dsx"
@@ -205,10 +206,10 @@ static bool write_cia(const void *data, size_t size, void *context)
 
 static void install_title(const UpdateOffer *offer)
 {
-    char error[96];
+    char error[240];
     Result rc = amInit();
     if (R_FAILED(rc)) {
-        snprintf(error, sizeof error, "The 3DS didn't allow installing (%08lX).", (unsigned long)rc);
+        snprintf(error, sizeof error, T("The 3DS didn't allow installing (%08lX)."), (unsigned long)rc);
         set_state(UPDATER_FAILED, error);
         return;
     }
@@ -229,7 +230,7 @@ static void install_title(const UpdateOffer *offer)
         }
     }
     amExit();
-    snprintf(error, sizeof error, "The 3DS couldn't install it (%08lX).", (unsigned long)rc);
+    snprintf(error, sizeof error, T("The 3DS couldn't install it (%08lX)."), (unsigned long)rc);
     set_state(R_SUCCEEDED(rc) ? UPDATER_DONE : UPDATER_FAILED, R_SUCCEEDED(rc) ? NULL : error);
 }
 
