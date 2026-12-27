@@ -2,6 +2,11 @@
 
 What is new in each version. `make release` copies a version's part into its release notes.
 
+## 1.2.1
+
+- Most played: the date under your listening time is no longer cut off.
+- Japanese: dates are written in the right order.
+
 ## 1.2.0
 
 - **Stereoscopic 3D:** raise the 3D slider and the upper screen gets depth: covers float in front, the line being sung comes forward, and most visualizers have their own layers. Themes can use it too.

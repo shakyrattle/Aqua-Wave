@@ -8,6 +8,18 @@
 
 Aqua Wave plays the music on your SD card and is built around what makes the 3DS special: two screens, real buttons and a touchscreen. It aims to feel like it belongs on the console: playful and full of personality, but always easy to use.
 
+<div align="center">
+
+<img src="docs/screenshots/home.png" alt="Home, with cards for the automatic playlists and tiles for the library" width="32%">
+<img src="docs/screenshots/now-playing.png" alt="Now Playing, with the controls on the touchscreen" width="32%">
+<img src="docs/screenshots/visualizer-picker.png" alt="Choosing a visualizer, in the dark theme" width="32%">
+
+<img src="docs/screenshots/equalizer.png" alt="The equalizer with its five bands" width="32%">
+<img src="docs/screenshots/most-played.png" alt="Most played, with the listening stats" width="32%">
+<img src="docs/screenshots/your-year.png" alt="Your year in music, with the top songs" width="32%">
+
+</div>
+
 ## Getting started
 
 You need a 3DS with custom firmware. If yours isn't set up yet, follow [3ds.hacks.guide](https://3ds.hacks.guide).
@@ -77,6 +89,33 @@ Later versions install from the app itself: Settings > Help & about > Update. It
 - Updates itself from this page's releases, over Wi-Fi
 
 The [checklist](docs/CHECKLIST.md) shows which of these are confirmed on a real console and which still need testing.
+
+### A few of the visualizers
+
+<div align="center">
+
+<img src="docs/screenshots/cute-cat.png" alt="Cute Cat" width="32%">
+<img src="docs/screenshots/vinyl.png" alt="Vinyl" width="32%">
+<img src="docs/screenshots/galaxy.png" alt="Galaxy" width="32%">
+
+<img src="docs/screenshots/8-bit.png" alt="8-bit" width="32%">
+<img src="docs/screenshots/vaporwave.png" alt="Vaporwave" width="32%">
+<img src="docs/screenshots/rainy-window.png" alt="Rainy Window" width="32%">
+
+<img src="docs/screenshots/okay-hey.png" alt="Okay Hey" width="32%">
+<img src="docs/screenshots/blocks.png" alt="Blocks" width="32%">
+<img src="docs/screenshots/y2k-disc.png" alt="Y2K disc" width="32%">
+
+</div>
+
+Themes add more. This is [Fireflies](themes/fireflies/), the example from [the guide](docs/THEMES.md), by day and by night:
+
+<div align="center">
+
+<img src="docs/screenshots/fireflies-day.png" alt="The Fireflies theme in light mode" width="40%">
+<img src="docs/screenshots/fireflies-night.png" alt="The Fireflies theme in dark mode" width="40%">
+
+</div>
 
 ## Controls
 

@@ -666,7 +666,9 @@ static void format_date(char *out, size_t size, long long when)
                                             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
     time_t t = (time_t)when;
     struct tm *tm = when > 0 ? localtime(&t) : NULL;
-    if (tm && tm->tm_mon >= 0 && tm->tm_mon < 12)
+    if (tm && lang_current() == LANG_JAPANESE)
+        snprintf(out, size, "%d年%d月%d日", tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday);
+    else if (tm && tm->tm_mon >= 0 && tm->tm_mon < 12)
         snprintf(out, size, "%d %s %d", tm->tm_mday, T(months[tm->tm_mon]), tm->tm_year + 1900);
     else
         snprintf(out, size, T("Unknown"));
@@ -690,12 +692,17 @@ static void draw_stats(const App *app)
     const char *captions[3] = { since, p->totals.plays == 1 ? "Play" : "Plays",
                                 p->totals.songs == 1 ? "Different song" : "Different songs" };
     for (int i = 0; i < 3; i++) {
-        UiRect r = across(LEFT, WIDE, 38.0f, 36.0f, i, 3, 6.0f);
+        /* The first is wider: its caption has a whole date. */
+        const float first = 116.0f, other = (WIDE - first - 12.0f) * 0.5f;
+        UiRect r = { i == 0 ? LEFT : LEFT + first + 6.0f + (float)(i - 1) * (other + 6.0f), 38.0f,
+                     i == 0 ? first : other, 36.0f };
         ui_round_rect(r.x, r.y, r.w, r.h, 8.0f, COL_LIST_BG);
         ui_text_vcenter(values[i], r.x + r.w * 0.5f, r.y + 2.0f, 19.0f, TEXT_BODY, COL_PRIMARY_INK, UI_ALIGN_CENTER,
                         r.w - 6.0f);
-        ui_text_vcenter(captions[i], r.x + r.w * 0.5f, r.y + 20.0f, 13.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_CENTER,
-                        r.w - 4.0f);
+        float width = ui_text_width(captions[i], TEXT_TINY), room = r.w - 4.0f;
+        ui_text_vcenter(captions[i], r.x + r.w * 0.5f, r.y + 20.0f, 13.0f,
+                        width > room ? TEXT_TINY * fmaxf(room / width, 0.8f) : TEXT_TINY, COL_TEXT_MUTED,
+                        UI_ALIGN_CENTER, room);
     }
     draw_choices(app, PANEL_STATS, 0, k_tabs);
     /* The playlist as a list, where each song has its options and several can be chosen. */
