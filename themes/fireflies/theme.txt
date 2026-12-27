@@ -1,0 +1,133 @@
+# Fireflies: an example theme for Aqua Wave. Everything in it is explained in docs/THEMES.md.
+# Copy this folder to /3ds/aqua-wave/themes/ on the SD card, open the app, and pick it under Visualizer.
+
+[theme]
+name = Fireflies
+author = Shaky Rattle Team
+about = A meadow at night. Fireflies light up on beats.
+format = 1
+preview = preview.png
+
+[functions]
+# How high a hill is at x: a sum of slow waves
+hill(x, base, size) = base + size * sin(x * 0.012 + base) + size * 0.4 * sin(x * 0.031 + base * 2)
+
+[values]
+# A value with += grows with every step (60 a second), faster when the music is loud
+wind += 0.01 + level * 0.03
+
+# Fireflies: a few at any time, and more on each beat
+[particles flies]
+max = 40
+spawn = rand() < 0.04 || onbeat * 4
+life = 150 + r1 * 150
+keep fx = rand() * 400
+keep fy = 110 + rand() * 110
+
+# The sky: light look / dark look
+[gradient]
+color = #7FB8E8 / #070B24
+color2 = #FCE3C4 / #29406B
+
+# Stars, only in the dark look
+[picture]
+show = dark
+count = 40
+picture = spark
+x = hash(i, 1) * 400
+y = hash(i, 2) * 130
+w = 3 + 4 * hash(i, 3)
+alpha = 0.3 + 0.6 * abs(sin(t * (0.5 + hash(i, 4)) + i))
+
+# The moon (or the sun), glowing with the bass
+[picture]
+picture = glow
+x = 306
+y = 158
+w = 170 + bass * 70
+color = #FFF6D8 / #BFD4FF
+alpha = 0.5 + bass * 0.4
+
+[circle]
+x = 306
+y = 158
+radius = 24
+color = #FFFBEA / #EEF3FF
+
+# Three rows of hills, drawn as thin strips
+[box]
+count = 80
+x = i * 5
+y = hill(i * 5 + 40, 158, 14)
+w = 5.5
+color = #9CC98C / #1B3050
+
+[box]
+count = 80
+x = i * 5
+y = hill(i * 5 + 200, 184, 12)
+w = 5.5
+color = #7DB871 / #13243F
+
+# Grass in the wind; each blade follows its own part of the music
+[line]
+count = 80
+let gx = i * 5 + hash(i, 5) * 4
+let tall = 16 + 18 * hash(i, 6) + 30 * band(i / 79)
+x = gx
+y = 240
+x2 = gx + tall * 0.35 * sin(wind * 2 + gx * 0.02)
+y2 = 240 - tall
+w = 2
+color = #4E9150, #5FA45A, #3F8048 / #0B1A2C, #10233A, #0D2030
+
+[picture]
+each = flies
+picture = glow
+let glow = sin(u * pi) * (0.6 + 0.4 * sin(age * 0.1 + r2 * 6))
+x = fx + 26 * sin(age * 0.013 + r3 * 6)
+y = fy - age * 0.12 + 10 * sin(age * 0.021 + r4 * 6)
+w = 22
+color = #FFF3A0, #FFE27A / #F6FF8A, #C8FF7A
+pick = k
+alpha = glow
+
+[picture]
+each = flies
+picture = glow
+x = fx + 26 * sin(age * 0.013 + r3 * 6)
+y = fy - age * 0.12 + 10 * sin(age * 0.021 + r4 * 6)
+w = 7
+color = #FFFFFF
+alpha = sin(u * pi)
+
+# The cover, and the song beside it
+[box]
+x = 21
+y = 39
+w = 90
+h = 90
+radius = 9
+color = #FFFFFFB0 / #FFFFFF40
+
+[cover]
+x = 25
+y = 43
+w = 82
+
+[song]
+x = 124
+y = 34
+w = 256
+h = 100
+lines = 2
+size = 25
+min = 17
+artist_size = 17
+artist_min = 13
+lyric_size = 18
+lyric_min = 13
+gap = 8
+color = #17324F / #FFFFFF
+artist_color = #35577A / #B9CCF0
+lyric_color = #17324F / #FFF3B8

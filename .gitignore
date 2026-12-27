@@ -1,0 +1,16 @@
+# Build output
+/build/
+*.3dsx
+*.smdh
+*.elf
+*.cia
+/tools/bin/
+/release/
+
+# OS clutter
+.DS_Store
+._*
+/tests
+
+# Pictures and themes that only stay on this computer (not ours to share)
+/private/

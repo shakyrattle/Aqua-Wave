@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f9ed6">
+<title>Aqua Wave</title>
+<style>
+:root {
+  --bg-top: #dff3fb; --bg-low: #f6fbfe; --panel: #ffffff; --panel-low: #eef7fc; --edge: #b9dcee;
+  --text: #14303f; --muted: #557182; --primary: #1f9ed6; --primary-light: #6fd0f5; --primary-dark: #0f6f9e;
+  --ink: #0d6a98; --focus: #ff7a45; --focus-soft: #ffe9df; --row: #ffffff; --divider: #dcebf3;
+  --shadow: rgba(20, 60, 90, .18); --scrim: rgba(10, 35, 50, .45); --error: #c0392b; --error-soft: #fde7e4;
+  --success: #2e9e5b; --chip: #dff1fa;
+}
+/* Shadows and dimming for whichever theme the app uses (its colours arrive from /api/theme). */
+:root.light { --shadow: rgba(20, 60, 90, .18); --scrim: rgba(10, 35, 50, .45); --success: #2e9e5b; color-scheme: light; }
+:root.dark { --shadow: rgba(0, 0, 0, .45); --scrim: rgba(0, 0, 0, .6); --success: #5fd38f; color-scheme: dark; }
+/* Until then (or with an older app), the computer's own light or dark setting. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --bg-top: #0f2230; --bg-low: #0a1822; --panel: #18303f; --panel-low: #132836; --edge: #2b4a5d;
+    --text: #e6f3fa; --muted: #9bb6c5; --primary: #2aa9e0; --primary-light: #5cc8f0; --primary-dark: #126f9c;
+    --ink: #7fd3f7; --focus: #ff8a5c; --focus-soft: #4a2f27; --row: #18303f; --divider: #244154;
+    --shadow: rgba(0, 0, 0, .45); --scrim: rgba(0, 0, 0, .6); --error: #ff8a7a; --error-soft: #4a2622;
+    --success: #5fd38f; --chip: #1f3d50;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text);
+  font: 15px/1.4 "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: radial-gradient(ellipse at 20% -10%, var(--bg-top), transparent 60%),
+              linear-gradient(var(--bg-top), var(--bg-low) 320px);
+  background-attachment: fixed;
+}
+button, input { font: inherit; color: inherit; }
+header {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  padding: 10px 18px; color: #fff;
+  background: linear-gradient(var(--primary-light), var(--primary) 55%, var(--primary-dark));
+  box-shadow: 0 2px 10px var(--shadow), inset 0 1px 0 rgba(255,255,255,.55);
+}
+header::after { /* the glossy sheen */
+  content: ""; position: absolute; inset: 0 0 50% 0; pointer-events: none;
+  background: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.05));
+}
+header h1 { margin: 0; font-size: 19px; font-weight: 600; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+header .spacer { flex: 1; }
+header .free { font-size: 13px; opacity: .92; }
+.logo { width: 30px; height: 30px; flex: none; }
+main { max-width: 900px; margin: 0 auto; padding: 18px 14px 120px; }
+.panel {
+  position: relative; background: linear-gradient(var(--panel), var(--panel-low));
+  border: 1px solid var(--edge); border-radius: 16px; box-shadow: 0 4px 16px var(--shadow); overflow: hidden;
+}
+.panel::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px; pointer-events: none;
+  background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0)); opacity: .6;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--edge); background: linear-gradient(var(--panel), var(--panel-low)); color: var(--ink);
+  box-shadow: 0 2px 0 var(--edge), inset 0 1px 0 rgba(255,255,255,.7); font-weight: 600; white-space: nowrap;
+  text-decoration: none;
+}
+.btn:hover { filter: brightness(1.04); }
+.btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--edge); }
+.btn:focus-visible, .row:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.btn.primary {
+  color: #fff; border-color: var(--primary-dark);
+  background: linear-gradient(var(--primary-light), var(--primary) 50%, var(--primary-dark));
+  box-shadow: 0 2px 0 var(--primary-dark), inset 0 1px 0 rgba(255,255,255,.6); text-shadow: 0 1px 1px rgba(0,0,0,.2);
+}
+.btn.danger { color: var(--error); }
+.btn.small { padding: 5px 9px; font-size: 13px; border-radius: 10px; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+
+/* Sign in */
+#login { max-width: 380px; margin: 60px auto; padding: 26px 24px; text-align: center; }
+#login h2 { margin: 6px 0 4px; font-size: 21px; }
+#login p { margin: 0 0 18px; color: var(--muted); }
+#pin {
+  width: 190px; padding: 10px; border-radius: 12px; border: 2px solid var(--edge); background: var(--row);
+  text-align: center; font-size: 30px; letter-spacing: 12px; font-weight: 600;
+}
+#login .error { min-height: 22px; margin: 10px 0 4px; color: var(--error); font-size: 14px; }
+
+/* Browser */
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0 0 12px; font-size: 16px; }
+.crumbs button { border: 0; background: none; padding: 4px 6px; border-radius: 8px; cursor: pointer; color: var(--ink); font-weight: 600; }
+.crumbs button:hover { background: var(--chip); }
+.crumbs span { color: var(--muted); }
+.list { list-style: none; margin: 0; padding: 6px; }
+.row {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 12px;
+  border-bottom: 1px solid var(--divider);
+}
+.row:last-child { border-bottom: 0; }
+.row:hover { background: var(--focus-soft); }
+.row .icon { width: 26px; height: 26px; flex: none; }
+.row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.folder .name { cursor: pointer; font-weight: 600; }
+.row .meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.row .chip { font-size: 11px; font-weight: 700; color: var(--ink); background: var(--chip); padding: 2px 7px; border-radius: 9px; }
+.row .actions { display: flex; gap: 6px; }
+.row .actions .btn { padding: 5px 8px; }
+.empty { padding: 34px 20px; text-align: center; color: var(--muted); }
+.empty svg { width: 54px; height: 54px; display: block; margin: 0 auto 10px; }
+.hint { color: var(--muted); font-size: 13px; margin: 12px 4px 0; }
+
+/* Tabs, selection and playlists */
+.tabs { display: flex; gap: 6px; margin: 0 0 14px; }
+.tab {
+  border: 1px solid var(--edge); background: var(--panel-low); color: var(--muted); font-weight: 600;
+  padding: 8px 16px; border-radius: 12px; cursor: pointer;
+}
+.tab[aria-selected="true"] { color: #fff; border-color: var(--primary-dark); background: linear-gradient(var(--primary-light), var(--primary)); }
+.check { width: 18px; height: 18px; accent-color: var(--primary); flex: none; cursor: pointer; }
+.selbar {
+  position: sticky; top: 56px; z-index: 4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 8px 12px; border-radius: 14px; border: 2px solid var(--focus);
+  background: var(--panel); box-shadow: 0 3px 12px var(--shadow);
+}
+.selbar .count { font-weight: 700; margin-right: auto; }
+.row.missing .name { color: var(--muted); }
+.row .handle { cursor: grab; color: var(--muted); font-size: 18px; line-height: 1; padding: 0 2px; user-select: none; }
+.row.dragging { opacity: .4; }
+.row.drop-before { box-shadow: inset 0 3px 0 var(--focus); }
+.row .num { width: 26px; text-align: right; color: var(--muted); font-size: 13px; flex: none; }
+.row .sub { color: var(--muted); font-size: 13px; margin-left: 8px; }
+.unsaved { color: var(--focus); font-weight: 600; font-size: 14px; }
+.field { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; margin: 8px 0; }
+.field label { color: var(--muted); font-size: 14px; }
+.note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+#dialog input[type=number], #dialog select {
+  width: 100%; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--edge); background: var(--row);
+}
+select.btn { padding: 6px 10px; }
+
+/* Cover art */
+#dialog .panel.wide { width: min(720px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
+#dialog .panel.busy { cursor: progress; }
+#dialog .panel.busy .covers, #dialog .panel.busy .dropbox { opacity: .5; pointer-events: none; }
+.search { display: flex; gap: 8px; }
+.search input { flex: 1; }
+.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.cover {
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; text-align: left; cursor: pointer;
+  border: 1px solid var(--edge); border-radius: 12px; background: var(--row); color: var(--text); font-size: 12px;
+}
+.cover:hover, .cover:focus-visible { border-color: var(--focus); box-shadow: 0 0 0 2px var(--focus); outline: none; }
+.cover img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--chip); }
+.cover .ct { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cover .ca, .cover .cs { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cover .cs { font-size: 11px; }
+.dropbox {
+  margin-top: 12px; padding: 18px; border: 2px dashed var(--edge); border-radius: 14px; text-align: center;
+  color: var(--muted); cursor: pointer;
+}
+.dropbox.over, .dropbox:focus-visible { border-color: var(--focus); color: var(--text); outline: none; }
+
+/* Drop overlay */
+#drop {
+  position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
+  background: var(--scrim); color: #fff; font-size: 24px; font-weight: 600;
+}
+#drop div { padding: 40px 60px; border: 3px dashed #fff; border-radius: 24px; background: rgba(31,158,214,.35); }
+body.dragging #drop { display: flex; }
+
+/* Upload queue */
+#queue { position: fixed; right: 16px; bottom: 16px; width: min(380px, calc(100vw - 32px)); z-index: 10; display: none; }
+#queue.show { display: block; }
+#queue .head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; font-weight: 600; }
+#queue ul { list-style: none; margin: 0; padding: 0 10px 10px; max-height: 240px; overflow: auto; }
+#queue li { padding: 6px 4px; font-size: 13px; }
+#queue .qname { display: flex; justify-content: space-between; gap: 8px; }
+#queue .qname span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { height: 8px; border-radius: 4px; background: var(--divider); margin-top: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(var(--primary-light), var(--primary)); transition: width .2s; }
+li.done .bar i { background: var(--success); }
+li.skipped .bar i { background: var(--muted); width: 100% !important; opacity: .4; }
+li.failed .bar i { background: var(--error); width: 100% !important; }
+li.failed .qstate { color: var(--error); }
+
+/* Dialogs and messages */
+#dialog { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: var(--scrim); padding: 16px; }
+#dialog.show { display: flex; }
+#dialog .panel { width: min(420px, 100%); padding: 20px; }
+#dialog h3 { margin: 0 0 8px; font-size: 18px; }
+#dialog p { margin: 0 0 12px; color: var(--muted); }
+#dialog input[type=text] { width: 100%; padding: 9px 11px; border-radius: 10px; border: 2px solid var(--edge); background: var(--row); }
+#dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+#dialog .picker { max-height: 260px; overflow: auto; border: 1px solid var(--edge); border-radius: 12px; padding: 4px; }
+#toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 30px); opacity: 0; z-index: 40;
+  max-width: min(520px, calc(100vw - 32px)); padding: 11px 16px; border-radius: 14px; pointer-events: none;
+  background: var(--panel); border: 2px solid var(--primary); box-shadow: 0 6px 18px var(--shadow);
+  transition: opacity .25s, transform .25s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.error { border-color: var(--error); }
+.hidden { display: none !important; }
+
+/* Rows: every item can be ticked; the ⋯ button opens its actions. */
+.listhead {
+  display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--divider);
+  color: var(--muted); font-size: 13px; font-weight: 600;
+}
+.listhead label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.row.selected { background: var(--chip); }
+.row.selected:hover { background: var(--focus-soft); }
+.row.file { cursor: pointer; }
+.checkcell { display: flex; align-items: center; justify-content: center; align-self: stretch; width: 40px; margin: -6px 0 -6px -10px; cursor: pointer; flex: none; }
+.listhead .checkcell { margin: -8px 0 -8px -12px; }
+.row .lyr { font-size: 11px; font-weight: 700; color: var(--success); border: 1px solid currentColor; padding: 1px 6px; border-radius: 9px; }
+.more { padding: 4px 10px !important; font-size: 18px; line-height: 1; letter-spacing: 1px; }
+.filter { margin-left: auto; position: relative; }
+.filter input {
+  width: 200px; padding: 8px 12px 8px 30px; border-radius: 12px; border: 1px solid var(--edge); background: var(--row);
+}
+.filter svg { position: absolute; left: 9px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: var(--muted); }
+.toolbar .sep { width: 1px; align-self: stretch; background: var(--divider); margin: 2px 2px; }
+#popup {
+  position: fixed; z-index: 35; display: none; min-width: 200px; padding: 6px; border-radius: 14px;
+  background: var(--panel); border: 1px solid var(--edge); box-shadow: 0 8px 24px var(--shadow);
+}
+#popup.show { display: block; }
+#popup button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 0; border-radius: 10px;
+  background: none; color: var(--text); cursor: pointer; text-align: left; font-weight: 600;
+}
+#popup button:hover, #popup button:focus-visible { background: var(--focus-soft); outline: none; }
+#popup button.danger { color: var(--error); }
+#popup button svg { width: 16px; height: 16px; color: var(--ink); }
+#popup button.danger svg { color: var(--error); }
+#popup hr { border: 0; border-top: 1px solid var(--divider); margin: 4px 6px; }
+.banner {
+  display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px;
+  background: var(--panel-low); border: 1px solid var(--edge); color: var(--muted); font-size: 14px;
+}
+.banner strong { color: var(--text); }
+
+/* Lyrics */
+#lyrics-view .panel { padding: 18px 20px; margin-bottom: 14px; }
+#lyrics-view h2 { margin: 0 0 6px; font-size: 18px; }
+#lyrics-view p { margin: 0 0 12px; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.stat { padding: 6px 12px; border-radius: 12px; background: var(--chip); font-size: 13px; }
+.stat b { font-size: 16px; color: var(--ink); margin-right: 4px; }
+#lyrics-card { position: fixed; left: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px)); z-index: 10; padding: 12px 14px; display: none; }
+#lyrics-card.show { display: block; }
+#lyrics-card .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+#lyrics-card .now { font-size: 13px; color: var(--muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.warn-box { padding: 10px 14px; border-radius: 12px; background: var(--error-soft); color: var(--error); font-size: 14px; margin: 0 0 12px; }
+@media (max-width: 600px) {
+  .row .meta { display: none; }
+  .filter { margin-left: 0; width: 100%; }
+  .filter input { width: 100%; }
+  .toolbar .sep { display: none; }
+  .row .actions .label { display: none; }
+  header h1 { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-folder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd468"/><stop offset="1" stop-color="#f2b53a"/></linearGradient>
+    <linearGradient id="g-note" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0f5"/><stop offset="1" stop-color="#1f9ed6"/></linearGradient>
+  </defs>
+  <symbol id="i-folder" viewBox="0 0 26 26"><path d="M2 7a2 2 0 0 1 2-2h6l2 2.5h10a2 2 0 0 1 2 2V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#e0a32a"/><path d="M2 10a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="url(#g-folder)"/></symbol>
+  <symbol id="i-note" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="url(#g-note)"/><path d="M11 7.5l7-1.8v9.8a2.4 2.4 0 1 1-1.6-2.2V8.2L12.6 9.2v7.8a2.4 2.4 0 1 1-1.6-2.2z" fill="#fff"/></symbol>
+  <symbol id="i-file" viewBox="0 0 26 26"><path d="M6 2h9l6 6v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 5 23V3.5A1.5 1.5 0 0 1 6 2z" fill="#c9d9e3"/><path d="M15 2v6h6" fill="#a9bfcc"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 26 26"><path d="M13 3l11 19H2z" fill="#f2a31b"/><rect x="12" y="10" width="2" height="7" rx="1" fill="#fff"/><circle cx="13" cy="19.3" r="1.2" fill="#fff"/></symbol>
+  <symbol id="i-list" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="url(#g-note)"/><g fill="#fff"><circle cx="8" cy="9" r="1.4"/><circle cx="8" cy="13" r="1.4"/><circle cx="8" cy="17" r="1.4"/><rect x="11" y="8" width="8" height="2" rx="1"/><rect x="11" y="12" width="8" height="2" rx="1"/><rect x="11" y="16" width="8" height="2" rx="1"/></g></symbol>
+  <symbol id="i-list-plain" viewBox="0 0 16 16"><g fill="currentColor"><circle cx="2.5" cy="4" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="2.5" cy="12" r="1.3"/><rect x="5" y="3" width="9" height="2" rx="1"/><rect x="5" y="7" width="9" height="2" rx="1"/><rect x="5" y="11" width="9" height="2" rx="1"/></g></symbol>
+  <symbol id="i-image" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="6" r="1.4" fill="currentColor"/><path d="M3 12l3.5-3.5 2.5 2.5 2-2 2.5 3z" fill="currentColor"/></symbol>
+  <symbol id="i-lyrics" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="url(#g-note)"/><path d="M7 8.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-5l-3.5 3v-3H9a2 2 0 0 1-2-2z" fill="#fff"/><rect x="9.5" y="9.5" width="7" height="1.5" rx=".75" fill="#1f9ed6"/><rect x="9.5" y="12.2" width="5" height="1.5" rx=".75" fill="#1f9ed6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 2l5 5h-3v6H6V7H3z" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z" fill="currentColor"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 16 16"><path d="M11.5 1.5l3 3L6 13H3v-3z" fill="currentColor"/></symbol>
+  <symbol id="i-move" viewBox="0 0 16 16"><path d="M1 4h5l1.5 1.5H15V13H1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 9h5M9 7l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 14l5-5h-3V2H6v7H3z" fill="currentColor"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2 3.5h12v1.5H2zM6 1.5h4V3H6zM3.5 6h9l-.8 8.5H4.3z" fill="currentColor"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 16 16"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v6a1.5 1.5 0 0 1-1.5 1.5H8l-3.5 3v-3h-1A1.5 1.5 0 0 1 2 9.5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 5.5h6M5 8h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-folder-plain" viewBox="0 0 16 16"><path d="M1.5 4a1 1 0 0 1 1-1h3.5l1.5 1.5h6a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6.5v4M6 8.5h4" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M6 2H2v12h12v-4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 2h5v5M14 2L7 9" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+</svg>
+
+<header>
+  <svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="rgba(255,255,255,.25)"/><path d="M11 7.5l7-1.8v9.8a2.4 2.4 0 1 1-1.6-2.2V8.2L12.6 9.2v7.8a2.4 2.4 0 1 1-1.6-2.2z" fill="#fff"/></svg>
+  <h1>Aqua Wave</h1>
+  <div class="spacer"></div>
+  <span class="free" id="free"></span>
+  <button class="btn small hidden" id="logout" type="button"><svg><use href="#i-out"/></svg>Disconnect</button>
+</header>
+
+<main>
+  <section id="login" class="panel">
+    <svg viewBox="0 0 26 26" width="56" height="56" aria-hidden="true"><use href="#i-note"/></svg>
+    <h2>Connect to your 3DS</h2>
+    <p>Enter the code shown on the 3DS's lower screen.</p>
+    <form id="login-form">
+      <input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" aria-label="Code from the 3DS" autofocus>
+      <div class="error" id="login-error" role="alert"></div>
+      <button class="btn primary" type="submit">Connect</button>
+    </form>
+  </section>
+
+  <div class="tabs hidden" id="tabs" role="tablist">
+    <button class="tab" id="tab-music" role="tab" aria-selected="true" type="button">Music folder</button>
+    <button class="tab" id="tab-playlists" role="tab" aria-selected="false" type="button">Playlists</button>
+    <button class="tab" id="tab-lyrics" role="tab" aria-selected="false" type="button">Lyrics</button>
+  </div>
+
+  <section id="browser" class="hidden">
+    <nav class="crumbs" id="crumbs" aria-label="Folder"></nav>
+    <div class="selbar hidden" id="selbar" role="toolbar" aria-label="Selected items">
+      <span class="count" id="sel-count"></span>
+      <button class="btn small" id="sel-details" type="button"><svg><use href="#i-pencil"/></svg>Edit details</button>
+      <button class="btn small" id="sel-playlist" type="button"><svg><use href="#i-list-plain"/></svg>Add to playlist</button>
+      <button class="btn small" id="sel-lyrics" type="button"><svg><use href="#i-quote"/></svg>Find lyrics</button>
+      <button class="btn small" id="sel-move" type="button"><svg><use href="#i-move"/></svg>Move</button>
+      <button class="btn small" id="sel-save" type="button"><svg><use href="#i-down"/></svg>Download</button>
+      <button class="btn small danger" id="sel-delete" type="button"><svg><use href="#i-trash"/></svg>Delete</button>
+      <button class="btn small" id="sel-clear" type="button">Clear</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" id="add-files" type="button"><svg><use href="#i-plus"/></svg>Add songs</button>
+      <button class="btn" id="add-folder" type="button"><svg><use href="#i-up"/></svg>Add a folder</button>
+      <span class="sep"></span>
+      <button class="btn" id="new-folder" type="button"><svg><use href="#i-folder-plain"/></svg>New folder</button>
+      <button class="btn" id="cover-art" type="button"><svg><use href="#i-image"/></svg>Cover art</button>
+      <a class="btn" id="save-folder" href="#"><svg><use href="#i-down"/></svg><span id="save-folder-label">Save folder</span></a>
+      <label class="filter"><svg><use href="#i-search"/></svg><input type="search" id="filter" placeholder="Filter this folder" aria-label="Filter this folder"></label>
+      <input type="file" id="file-input" multiple class="hidden" accept=".mp3,.wav,.flac,.ogg,.opus,.m4a,.m3u,.m3u8,.lrc,.ttml,audio/*">
+      <input type="file" id="folder-input" multiple webkitdirectory class="hidden">
+    </div>
+    <div class="panel">
+      <div class="listhead"><label><input type="checkbox" class="check" id="check-all" aria-label="Select everything in this folder"><span id="list-summary"></span></label></div>
+      <ul class="list" id="list"></ul>
+    </div>
+    <p class="hint">Tip: drag songs or whole folders from your computer onto this page. The 3DS plays MP3, WAV, FLAC, Ogg, Opus and M4A.
+      Tick anything (songs, folders, other files) to work on several at once; Shift-click ticks a range.
+      Changes appear in the app once you press Stop on the 3DS.</p>
+  </section>
+
+  <section id="playlists" class="hidden">
+    <div id="pl-list-view">
+      <div class="toolbar">
+        <button class="btn primary" id="pl-new" type="button"><svg><use href="#i-plus"/></svg>New playlist</button>
+      </div>
+      <div class="panel"><ul class="list" id="pl-list"></ul></div>
+      <p class="hint">These are the playlists made in the app. Playlist files you put in the Music folder are managed there, like other files.</p>
+    </div>
+    <div id="pl-edit-view" class="hidden">
+      <nav class="crumbs"><button type="button" id="pl-back">Playlists</button><span>&rsaquo;</span><strong id="pl-title"></strong></nav>
+      <div class="toolbar">
+        <button class="btn primary" id="pl-save" type="button" disabled>Save</button>
+        <button class="btn" id="pl-rename" type="button"><svg><use href="#i-pencil"/></svg>Rename</button>
+        <select class="btn" id="pl-sort" aria-label="Sort">
+          <option value="">Sort by...</option><option value="title">Title</option><option value="artist">Artist</option><option value="file">File name</option>
+        </select>
+        <span class="unsaved hidden" id="pl-unsaved">Unsaved changes</span>
+      </div>
+      <div class="panel"><ul class="list" id="pl-items"></ul></div>
+      <p class="hint">Drag songs by their handle (or use the arrows) to change the order. To add songs, tick them in the Music folder tab and choose Add to playlist.</p>
+    </div>
+  </section>
+
+  <section id="lyrics-view" class="hidden">
+    <div class="panel">
+      <h2>Lyrics from the internet</h2>
+      <p>The 3DS looks up lyrics on LRCLIB, a free lyrics database, and saves them next to each song: word by word when
+        there are, otherwise line by line or plain text. Lyrics you added yourself are never replaced.</p>
+      <div class="warn-box hidden" id="lyrics-reason"></div>
+      <div class="toolbar">
+        <button class="btn primary" id="lyrics-all" type="button"><svg><use href="#i-quote"/></svg>Find lyrics for every song without them</button>
+        <button class="btn danger hidden" id="lyrics-stop" type="button">Stop</button>
+      </div>
+      <p class="note">For a few songs or folders, tick them in the Music folder tab and choose Find lyrics.
+        The 3DS keeps playing music while it downloads; the lookups use its own Wi-Fi connection.</p>
+    </div>
+    <div class="panel">
+      <h2 id="lyrics-state">Nothing is being downloaded</h2>
+      <div class="bar"><i id="lyrics-bar"></i></div>
+      <p class="note" id="lyrics-now"></p>
+      <div class="stats" id="lyrics-stats"></div>
+      <p class="note" id="lyrics-message"></p>
+    </div>
+  </section>
+</main>
+
+<div id="drop"><div>Drop songs or folders to add them here</div></div>
+
+<section id="queue" class="panel" aria-live="polite">
+  <div class="head"><span id="queue-title">Uploading</span><button class="btn small" id="queue-close" type="button">Hide</button></div>
+  <ul id="queue-list"></ul>
+</section>
+
+<section id="lyrics-card" class="panel" aria-live="polite">
+  <div class="head"><span id="lyrics-card-title">Finding lyrics</span>
+    <span><button class="btn small" id="lyrics-card-stop" type="button">Stop</button>
+    <button class="btn small" id="lyrics-card-close" type="button">Hide</button></span></div>
+  <div class="bar"><i id="lyrics-card-bar"></i></div>
+  <div class="now" id="lyrics-card-now"></div>
+</section>
+
+<div id="popup" role="menu"></div>
+<iframe name="save-frame" id="save-frame" class="hidden" title="Downloads"></iframe>
+
+<div id="dialog" role="dialog" aria-modal="true"><div class="panel" id="dialog-panel"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let path = "/";
+let entries = [];
+let uploading = false;
+const queue = [];
+let replaceAll = null; /* null: ask, true/false: the answer for the rest */
+const selected = new Set(); /* ticked songs in the shown folder (paths in the Music folder) */
+
+/* ---- Helpers ---- */
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
+function icon(id, cls) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", cls || "");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "#" + id);
+  svg.append(use);
+  return svg;
+}
+function join(dir, name) { return (dir === "/" ? "" : dir) + "/" + name; }
+function size(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(0) + " KB";
+  if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + " MB";
+  return (bytes / 1073741824).toFixed(2) + " GB";
+}
+let toastTimer = 0;
+function toast(text, error) {
+  const t = $("toast");
+  t.textContent = text;
+  t.className = "show" + (error ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = error ? "error" : ""; }, error ? 6000 : 3500);
+}
+async function api(method, endpoint, params) {
+  const query = new URLSearchParams(params || {}).toString();
+  const res = await fetch("/api/" + endpoint + (query ? "?" + query : ""), { method, credentials: "same-origin" });
+  let data = {};
+  try { data = await res.json(); } catch (e) { /* not JSON */ }
+  if (res.status === 401) { showLogin(); throw new Error(data.error || "Enter the code again."); }
+  if (!res.ok) throw new Error(data.error || "Something went wrong (" + res.status + ").");
+  return data;
+}
+
+/* ---- Sign in ---- */
+function signedIn() {
+  $("login").classList.add("hidden");
+  $("tabs").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+  showTab("music");
+  pollLyrics(); /* downloads may be running already */
+}
+function showLogin() {
+  $("tabs").classList.add("hidden");
+  $("playlists").classList.add("hidden");
+  $("lyrics-view").classList.add("hidden");
+  $("lyrics-card").classList.remove("show");
+  clearTimeout(lyricsTimer);
+  $("browser").classList.add("hidden");
+  $("logout").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("free").textContent = "";
+  $("pin").value = "";
+  $("pin").focus();
+}
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("login-error").textContent = "";
+  try {
+    const res = await fetch("/api/login", { method: "POST", body: JSON.stringify({ pin: $("pin").value }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "That didn't work.");
+    signedIn();
+    open("/");
+  } catch (err) {
+    $("login-error").textContent = err.message;
+    $("pin").select();
+  }
+});
+$("logout").addEventListener("click", async () => {
+  try { await api("POST", "logout"); } catch (e) { /* already gone */ }
+  showLogin();
+});
+
+/* ---- Folder view ---- */
+async function open(dir) {
+  try {
+    const data = await api("GET", "list", { path: dir });
+    if (data.path !== path) {
+      selected.clear();
+      filterText = "";
+      $("filter").value = "";
+      lastClicked = -1;
+    }
+    path = data.path;
+    entries = data.entries;
+    render();
+    refreshFree();
+  } catch (err) { toast(err.message, true); }
+}
+async function refreshFree() {
+  try {
+    const info = await api("GET", "info");
+    $("free").textContent = info.free >= 0 ? size(info.free) + " free on the SD card" : "";
+  } catch (e) { /* not important */ }
+}
+let lastClicked = -1; /* the row last ticked, for Shift-click ranges */
+let filterText = "";
+function kindIcon(kind) {
+  return kind === "folder" ? "i-folder" : kind === "song" ? "i-note" : kind === "audio" ? "i-warn" :
+         kind === "playlist" ? "i-list" : kind === "lyrics" ? "i-lyrics" : "i-file";
+}
+/* The entries shown: all of them, or those matching the filter. */
+function shown() {
+  const f = filterText.trim().toLowerCase();
+  return f ? entries.filter((e) => e.name.toLowerCase().includes(f)) : entries;
+}
+function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+function describe(items) {
+  const folders = items.filter((e) => e.kind === "folder").length;
+  const songs = items.filter((e) => e.kind === "song").length;
+  const other = items.length - folders - songs;
+  const parts = [];
+  if (folders) parts.push(plural(folders, "folder", "folders"));
+  if (songs) parts.push(plural(songs, "song", "songs"));
+  if (other) parts.push(plural(other, "other file", "other files"));
+  return parts.join(", ");
+}
+function render() {
+  const crumbs = $("crumbs");
+  crumbs.replaceChildren();
+  const parts = path.split("/").filter(Boolean);
+  crumbs.append(el("button", { type: "button", onclick: () => open("/") }, "Music"));
+  parts.forEach((part, i) => {
+    crumbs.append(el("span", {}, "›"));
+    const target = "/" + parts.slice(0, i + 1).join("/");
+    crumbs.append(el("button", { type: "button", onclick: () => open(target) }, part));
+  });
+
+  const list = $("list");
+  list.replaceChildren();
+  const visible = shown();
+  if (path !== "/") {
+    const up = "/" + parts.slice(0, -1).join("/");
+    list.append(el("li", { class: "row folder", tabindex: "0", onclick: () => open(up),
+      onkeydown: (e) => { if (e.key === "Enter") open(up); } },
+ el("span", { class: "checkcell" }), icon("i-folder", "icon"),
+      el("span", { class: "name" }, "Back to " + (parts.length > 1 ? parts[parts.length - 2] : "Music"))));
+  }
+  if (!entries.length) {
+    list.append(el("li", { class: "empty" }, icon("i-note"), "This folder is empty. Add songs with the buttons above, or drag them here."));
+  } else if (!visible.length) {
+    list.append(el("li", { class: "empty" }, icon("i-search"), "Nothing here matches “" + filterText.trim() + "”."));
+  }
+  visible.forEach((item, index) => {
+    const full = join(path, item.name);
+    const folder = item.kind === "folder";
+    const ext = folder ? "" : (item.name.includes(".") ? item.name.split(".").pop().toUpperCase() : "");
+    const check = el("input", { type: "checkbox", class: "check", "aria-label": "Select " + item.name });
+    check.checked = selected.has(full);
+    check.addEventListener("click", (e) => { e.stopPropagation(); tick(index, check.checked, e.shiftKey); });
+    /* The whole cell around the box ticks it (a label clicks its box), without opening a folder. */
+    const checkCell = el("label", { class: "checkcell" }, check);
+    checkCell.addEventListener("click", (e) => e.stopPropagation());
+    const more = el("button", { class: "btn small more", type: "button", title: "Actions", "aria-haspopup": "menu",
+      "aria-label": "Actions for " + item.name }, "⋯");
+    more.addEventListener("click", (e) => { e.stopPropagation(); rowMenu(item, more); });
+    const row = el("li", { class: "row " + (folder ? "folder" : "file") + (check.checked ? " selected" : ""), tabindex: "0" },
+      checkCell, icon(kindIcon(item.kind), "icon"), el("span", { class: "name", title: item.name }, item.name),
+      item.lyrics ? el("span", { class: "lyr", title: "This song has lyrics" }, "LYRICS") : null,
+      item.kind === "audio" ? el("span", { class: "meta" }, "Not playable on the 3DS") : null,
+      ext && item.kind !== "audio" ? el("span", { class: "chip" }, ext) : null,
+      folder ? null : el("span", { class: "meta" }, size(item.size)),
+      more);
+    row.dataset.path = full;
+    row.addEventListener("click", (e) => {
+      if (folder && !e.shiftKey && !e.metaKey && !e.ctrlKey) open(full);
+      else tick(index, !selected.has(full), e.shiftKey);
+    });
+    row.addEventListener("contextmenu", (e) => { e.preventDefault(); rowMenu(item, null, e.clientX, e.clientY); });
+    row.addEventListener("keydown", (e) => {
+      if (e.target !== row) return;
+      if (e.key === "Enter") { if (folder) open(full); else rowMenu(item, more); e.preventDefault(); }
+      else if (e.key === " ") { tick(index, !selected.has(full), e.shiftKey); e.preventDefault(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const next = e.key === "ArrowDown" ? row.nextElementSibling : row.previousElementSibling;
+        if (next && next.tabIndex >= 0) next.focus();
+        e.preventDefault();
+      }
+    });
+    list.append(row);
+  });
+  const counts = describe(entries);
+  $("list-summary").textContent = !entries.length ? "Nothing here yet" :
+    (visible.length < entries.length ? visible.length + " of " + entries.length + " shown" : counts || "");
+  updateSelbar();
+}
+/* Ticks or unticks a row (and with Shift, the rows since the last one). */
+function tick(index, on, range) {
+  const visible = shown();
+  const from = range && lastClicked >= 0 ? Math.min(lastClicked, index) : index;
+  const to = range && lastClicked >= 0 ? Math.max(lastClicked, index) : index;
+  for (let i = from; i <= to && i < visible.length; i++) {
+    const p = join(path, visible[i].name);
+    if (on) selected.add(p); else selected.delete(p);
+  }
+  lastClicked = index;
+  updateSelbar();
+}
+function updateToolbar() {
+  const root = path === "/";
+  $("save-folder-label").textContent = root ? "Save everything" : "Save folder";
+  $("cover-art").classList.toggle("hidden", root);
+  $("save-folder").title = root ? "The whole Music folder and the app's playlists, as one ZIP" : "This folder and everything in it, as a ZIP";
+  $("save-folder").href = "/api/archive?path=" + encodeURIComponent(path) + (root ? "&playlists=1" : "");
+}
+function selectAll(on) {
+  for (const e of shown()) { const p = join(path, e.name); if (on) selected.add(p); else selected.delete(p); }
+  updateSelbar();
+}
+function updateSelbar() {
+  for (const p of [...selected]) if (!entries.some((e) => join(path, e.name) === p)) selected.delete(p);
+  for (const row of $("list").children) {
+    if (!row.dataset.path) continue;
+    const on = selected.has(row.dataset.path);
+    row.classList.toggle("selected", on);
+    row.querySelector("input.check").checked = on;
+  }
+  const items = selectedItems();
+  const visible = shown();
+  const ticked = visible.filter((e) => selected.has(join(path, e.name))).length;
+  const all = $("check-all");
+  all.checked = visible.length > 0 && ticked === visible.length;
+  all.indeterminate = ticked > 0 && ticked < visible.length;
+  all.disabled = visible.length === 0;
+  $("selbar").classList.toggle("hidden", items.length === 0);
+  $("sel-count").textContent = describe(items) + " selected";
+  const musical = items.some((e) => e.kind === "song" || e.kind === "folder");
+  for (const id of ["sel-details", "sel-playlist", "sel-lyrics"]) $(id).classList.toggle("hidden", !musical);
+  updateToolbar();
+}
+/* Selected items, in the folder's order, each with its full path. */
+function selectedItems() {
+  return entries.filter((e) => selected.has(join(path, e.name))).map((e) => Object.assign({ path: join(path, e.name) }, e));
+}
+/* The songs among `items`, with every song inside the folders among them (up to `limit`). */
+async function songsIn(items, limit) {
+  const out = [];
+  async function walk(dir, depth) {
+    if (out.length >= limit || depth > 12) return;
+    const data = await api("GET", "list", { path: dir });
+    for (const e of data.entries) {
+      if (e.kind === "folder") await walk(join(dir, e.name), depth + 1);
+      else if (e.kind === "song" && out.length < limit) out.push(join(dir, e.name));
+    }
+  }
+  for (const it of items) {
+    if (it.kind === "song") out.push(it.path);
+    else if (it.kind === "folder") await walk(it.path, 0);
+  }
+  return out;
+}
+async function withSongs(items, action) {
+  try {
+    const folders = items.some((e) => e.kind === "folder");
+    if (folders) toast("Looking for songs in the folders...");
+    const songs = await songsIn(items, 1000);
+    if (!songs.length) { toast("There are no songs in what you picked.", true); return; }
+    await action(songs);
+  } catch (err) { toast(err.message, true); }
+}
+
+/* ---- The ⋯ menu ---- */
+function closePopup() {
+  $("popup").classList.remove("show");
+  if (popupReturn) { popupReturn.focus(); popupReturn = null; }
+}
+let popupReturn = null;
+function popup(entriesList, anchor, x, y) {
+  const box = $("popup");
+  box.replaceChildren();
+  for (const it of entriesList) {
+    if (!it) continue;
+    if (it === "-") { box.append(el("hr")); continue; }
+    box.append(el("button", { type: "button", role: "menuitem", class: it.danger ? "danger" : "",
+      onclick: (e) => { e.stopPropagation(); popupReturn = null; $("popup").classList.remove("show"); it.run(); } },
+      icon(it.icon), it.label));
+  }
+  box.classList.add("show");
+  const w = box.offsetWidth, h = box.offsetHeight;
+  let left, top;
+  if (anchor) {
+    const r = anchor.getBoundingClientRect();
+    left = r.right - w;
+    top = r.bottom + 4;
+    if (top + h > innerHeight - 8) top = r.top - h - 4;
+  } else { left = x; top = y; if (top + h > innerHeight - 8) top = y - h; }
+  box.style.left = Math.max(8, Math.min(left, innerWidth - w - 8)) + "px";
+  box.style.top = Math.max(8, top) + "px";
+  popupReturn = anchor || document.activeElement;
+  box.querySelector("button").focus();
+}
+document.addEventListener("click", (e) => { if (!$("popup").contains(e.target)) $("popup").classList.remove("show"); });
+$("popup").addEventListener("keydown", (e) => {
+  const buttons = [...$("popup").querySelectorAll("button")];
+  const i = buttons.indexOf(document.activeElement);
+  if (e.key === "Escape") { closePopup(); e.preventDefault(); e.stopPropagation(); }
+  else if (e.key === "ArrowDown") { buttons[(i + 1) % buttons.length].focus(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { buttons[(i - 1 + buttons.length) % buttons.length].focus(); e.preventDefault(); }
+  else if (e.key === "Tab") closePopup();
+});
+function rowMenu(item, anchor, x, y) {
+  const it = Object.assign({ path: join(path, item.name) }, item);
+  const folder = it.kind === "folder", song = it.kind === "song";
+  popup([
+    folder ? { icon: "i-open", label: "Open", run: () => open(it.path) } : null,
+    song ? { icon: "i-pencil", label: "Edit details", run: () => editDetails([it.path]) } : null,
+    folder ? { icon: "i-pencil", label: "Edit details of its songs", run: () => withSongs([it], editDetails) } : null,
+    song || folder ? { icon: "i-list-plain", label: "Add to playlist", run: () => withSongs([it], addToPlaylist) } : null,
+    song ? { icon: "i-quote", label: it.lyrics ? "Look for lyrics again" : "Find lyrics", run: () => findLyrics([it.path], !!it.lyrics) } : null,
+    folder ? { icon: "i-quote", label: "Find lyrics for its songs", run: () => findLyrics([it.path], false) } : null,
+    "-",
+    { icon: "i-pencil", label: "Rename", run: () => rename(it) },
+    { icon: "i-move", label: "Move", run: () => moveItems([it]) },
+    { icon: "i-down", label: folder ? "Save as ZIP" : "Download", run: () => saveItems([it]) },
+    "-",
+    { icon: "i-trash", label: "Delete", danger: true, run: () => deleteItems([it]) },
+  ], anchor, x, y);
+}
+
+/* ---- Working on several items ---- */
+function saveItems(items) {
+  if (items.length === 1) {
+    const it = items[0];
+    $("save-frame").src = (it.kind === "folder" ? "/api/archive?path=" : "/api/download?path=") + encodeURIComponent(it.path);
+    toast(it.kind === "folder" ? "Saving “" + it.name + "” as a ZIP..." : "Downloading “" + it.name + "”...");
+    return;
+  }
+  /* Several: one ZIP, asked for with a form so the browser saves it as it arrives. */
+  const form = el("form", { method: "POST", action: "/api/archive", enctype: "text/plain", target: "save-frame" });
+  const field = el("textarea", { name: "paths" });
+  field.value = items.map((it) => it.path).join("\n");
+  form.append(field);
+  form.style.display = "none";
+  document.body.append(form);
+  form.submit();
+  form.remove();
+  toast("Saving " + describe(items) + " as one ZIP...");
+}
+async function deleteItems(items) {
+  const one = items.length === 1 ? items[0] : null;
+  const anyFolder = items.some((e) => e.kind === "folder");
+  const ok = await confirmBox(one ? "Delete “" + one.name + "”?" : "Delete " + describe(items) + "?",
+    (anyFolder ? "Folders are deleted with everything in them. " : "") + "This can't be undone.", "Delete", true);
+  if (!ok) return;
+  let done = 0;
+  for (const it of items) {
+    try { await api("POST", "delete", { path: it.path }); done++; selected.delete(it.path); }
+    catch (err) { toast(it.name + ": " + err.message, true); }
+  }
+  if (done) toast(one ? "Deleted “" + one.name + "”." : "Deleted " + plural(done, "item", "items") + ".");
+  open(path);
+}
+
+/* ---- Dialogs ---- */
+function dialog(build) {
+  return new Promise((resolve) => {
+    const panel = $("dialog-panel");
+    panel.replaceChildren();
+    const close = (value) => { $("dialog").classList.remove("show"); document.removeEventListener("keydown", onKey); resolve(value); };
+    const onKey = (e) => { if (e.key === "Escape") close(null); };
+    document.addEventListener("keydown", onKey);
+    build(panel, close);
+    $("dialog").classList.add("show");
+    const focus = panel.querySelector("input, .btn.primary");
+    if (focus) { focus.focus(); if (focus.select) focus.select(); }
+  });
+}
+function ask(title, text, value, okLabel) {
+  return dialog((panel, close) => {
+    const input = el("input", { type: "text", value: value || "", "aria-label": title });
+    const form = el("form", { onsubmit: (e) => { e.preventDefault(); close(input.value.trim()); } },
+      el("h3", {}, title), text ? el("p", {}, text) : null, input,
+      el("div", { class: "buttons" },
+        el("button", { class: "btn", type: "button", onclick: () => close(null) }, "Cancel"),
+        el("button", { class: "btn primary", type: "submit" }, okLabel || "OK")));
+    panel.append(form);
+  });
+}
+function confirmBox(title, text, okLabel, danger, extra) {
+  return dialog((panel, close) => {
+    const buttons = el("div", { class: "buttons" }, el("button", { class: "btn", type: "button", onclick: () => close(false) }, "Cancel"));
+    if (extra) buttons.append(el("button", { class: "btn", type: "button", onclick: () => close(extra.value) }, extra.label));
+    buttons.append(el("button", { class: "btn primary" + (danger ? " danger" : ""), type: "button", onclick: () => close(true) }, okLabel));
+    panel.append(el("h3", {}, title), el("p", {}, text), buttons);
+  });
+}
+async function newFolder() {
+  const name = await ask("New folder", "For example an artist or album name.", "", "Make folder");
+  if (!name) return;
+  try { await api("POST", "mkdir", { path, name }); toast("Made \"" + name + "\"."); open(path); }
+  catch (err) { toast(err.message, true); }
+}
+async function rename(item) {
+  const name = await ask("Rename", null, item.name, "Rename");
+  if (!name || name === item.name) return;
+  try { await api("POST", "rename", { path: join(path, item.name), name }); toast("Renamed to \"" + name + "\"."); open(path); }
+  catch (err) { toast(err.message, true); }
+}
+async function moveItems(items) {
+  const one = items.length === 1 ? items[0] : null;
+  const moving = new Set(items.map((it) => it.path));
+  let here = path;
+  const target = await dialog((panel, close) => {
+    const title = el("h3", {}, one ? "Move “" + one.name + "”" : "Move " + describe(items));
+    const where = el("p", {});
+    const picker = el("ul", { class: "list picker" });
+    const moveButton = el("button", { class: "btn primary", type: "button", onclick: () => close(here) }, "Move here");
+    async function show(dir) {
+      here = dir;
+      where.textContent = "To: Music" + (dir === "/" ? "" : dir.replace(/\//g, " › "));
+      moveButton.disabled = dir === path;
+      picker.replaceChildren();
+      if (dir !== "/") {
+        const up = "/" + dir.split("/").filter(Boolean).slice(0, -1).join("/");
+        picker.append(el("li", { class: "row folder", tabindex: "0", onclick: () => show(up),
+          onkeydown: (e) => { if (e.key === "Enter") show(up); } }, icon("i-folder", "icon"), el("span", { class: "name" }, "Back")));
+      }
+      try {
+        const data = await api("GET", "list", { path: dir });
+        let any = false;
+        for (const e of data.entries) {
+          if (e.kind !== "folder") continue;
+          const sub = join(dir, e.name);
+          if (moving.has(sub)) continue; /* not into itself */
+          any = true;
+          picker.append(el("li", { class: "row folder", tabindex: "0", onclick: () => show(sub),
+            onkeydown: (ev) => { if (ev.key === "Enter") show(sub); } }, icon("i-folder", "icon"), el("span", { class: "name" }, e.name)));
+        }
+        if (!any) picker.append(el("li", { class: "empty" }, "No folders inside. Choose Move here, or go back."));
+      } catch (err) { toast(err.message, true); }
+    }
+    panel.append(title, where, picker, el("div", { class: "buttons" },
+      el("button", { class: "btn", type: "button", onclick: () => close(null) }, "Cancel"), moveButton));
+    show("/");
+  });
+  if (target == null) return;
+  let done = 0;
+  for (const it of items) {
+    try { await api("POST", "move", { path: it.path, to: target }); done++; selected.delete(it.path); }
+    catch (err) { toast(it.name + ": " + err.message, true); }
+  }
+  if (done) toast(one ? "Moved “" + one.name + "”." : "Moved " + plural(done, "item", "items") + ".");
+  open(path);
+}
+
+/* ---- Lyrics, downloaded by the 3DS ---- */
+async function findLyrics(paths, again) {
+  try {
+    const query = again ? "?replace=1" : "";
+    const res = await fetch("/api/lyrics" + query, { method: "POST", body: paths.join("\n"), credentials: "same-origin" });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { showLogin(); throw new Error("Enter the code again."); }
+    if (!res.ok) throw new Error(data.error || "The 3DS couldn't start looking for lyrics.");
+    lyricsCardHidden = false;
+    toast(paths.length === 1 && !paths[0].endsWith("/") ? "The 3DS is looking for lyrics..." : "The 3DS is looking for lyrics. You can keep working here.");
+    showLyrics(data);
+    pollLyrics();
+  } catch (err) { toast(err.message, true); }
+}
+let lyricsTimer = 0;
+let lyricsSeen = -1;      /* how many runs had finished when the page last looked */
+let lyricsCardHidden = false;
+async function pollLyrics() {
+  clearTimeout(lyricsTimer);
+  let st;
+  try { st = await api("GET", "lyrics"); } catch (e) { return; }
+  showLyrics(st);
+  if (st.running || st.waiting) lyricsTimer = setTimeout(pollLyrics, 1500);
+}
+function showLyrics(st) {
+  const busy = st.running || st.waiting;
+  const pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+  $("lyrics-reason").textContent = st.available ? "" : st.reason;
+  $("lyrics-reason").classList.toggle("hidden", !!st.available);
+  $("lyrics-all").disabled = !st.available || busy;
+  $("lyrics-stop").classList.toggle("hidden", !st.running);
+  $("lyrics-state").textContent = st.running ? (st.total ? "Looked at " + st.done + " of " + plural(st.total, "song", "songs")
+                                                           : "Getting the list of songs ready...")
+                                 : st.waiting ? "Starting..." : "Nothing is being downloaded";
+  $("lyrics-bar").style.width = (st.running ? pct : 0) + "%";
+  $("lyrics-now").textContent = busy && st.current ? "Now: " + st.current : "";
+  const stats = $("lyrics-stats");
+  stats.replaceChildren();
+  if (st.running)
+    for (const [n, label] of [[st.words, "word by word"], [st.lines, "line by line"], [st.plain, "plain text"], [st.not_found, "not found"]])
+      stats.append(el("span", { class: "stat" }, el("b", {}, String(n)), label));
+  $("lyrics-message").textContent = st.running ? "" : st.message;
+  /* The little card in the corner, on every tab. */
+  const card = $("lyrics-card");
+  card.classList.toggle("show", busy && !lyricsCardHidden);
+  $("lyrics-card-title").textContent = st.running && st.total ? "Finding lyrics: " + st.done + " of " + st.total : "Finding lyrics...";
+  $("lyrics-card-bar").style.width = pct + "%";
+  $("lyrics-card-now").textContent = st.current ? "Now: " + st.current : "";
+  if (lyricsSeen >= 0 && st.finished !== lyricsSeen && !busy) {
+    toast(st.message || "Lyrics: done.");
+    if (browsing()) open(path); /* the LYRICS marks */
+  }
+  lyricsSeen = st.finished;
+}
+async function stopLyrics() {
+  try { await api("POST", "lyrics/stop"); toast("Stopping after the song being looked up..."); pollLyrics(); }
+  catch (err) { toast(err.message, true); }
+}
+$("lyrics-all").addEventListener("click", async () => {
+  const ok = await confirmBox("Find lyrics for every song?",
+    "The 3DS looks up each song that has no lyrics yet. With many songs this takes a while; you can keep using this page and the 3DS.",
+    "Start", false);
+  if (!ok) return;
+  try {
+    const res = await fetch("/api/lyrics?all=1", { method: "POST", credentials: "same-origin" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "The 3DS couldn't start looking for lyrics.");
+    lyricsCardHidden = true; /* this tab shows it already */
+    showLyrics(data);
+    pollLyrics();
+  } catch (err) { toast(err.message, true); }
+});
+$("lyrics-stop").addEventListener("click", stopLyrics);
+$("lyrics-card-stop").addEventListener("click", stopLyrics);
+$("lyrics-card-close").addEventListener("click", () => { lyricsCardHidden = true; $("lyrics-card").classList.remove("show"); });
+
+/* ---- Song details ---- */
+const FIELDS = [["title", "Title"], ["artist", "Artist"], ["album", "Album"], ["album_artist", "Album artist"]];
+async function editDetails(paths) {
+  if (!paths.length) return;
+  const all = [];
+  try {
+    for (const p of paths) all.push(await api("GET", "tags", { path: p }));
+  } catch (err) { toast(err.message, true); return; }
+  const many = paths.length > 1;
+  const common = {};
+  for (const [key] of FIELDS) common[key] = all.every((t) => t[key] === all[0][key]) ? all[0][key] : null;
+  const anyOgg = all.some((t) => !t.in_file);
+  let numbering = null;
+  const result = await dialog((panel, close) => {
+    const inputs = {};
+    const form = el("form", { onsubmit: (e) => {
+      e.preventDefault();
+      const values = {};
+      for (const [key] of FIELDS) values[key] = inputs[key].value.trim();
+      values.track = inputs.track ? inputs.track.value.trim() : null;
+      values.number = numbering ? numbering.checked : false;
+      close(values);
+    } });
+    form.append(el("h3", {}, many ? "Edit " + paths.length + " songs" : "Edit details"));
+    if (!many) form.append(el("p", {}, paths[0].split("/").pop()));
+    for (const [key, label] of FIELDS) {
+      const input = el("input", { type: "text", id: "f-" + key, maxlength: "200" });
+      if (common[key] !== null) input.value = common[key];
+      else input.placeholder = "(several: keep each)";
+      inputs[key] = input;
+      form.append(el("div", { class: "field" }, el("label", { for: "f-" + key }, label), input));
+    }
+    if (!many) {
+      inputs.track = el("input", { type: "number", id: "f-track", min: "0", max: "999" });
+      inputs.track.value = all[0].track ? String(all[0].track) : "";
+      form.append(el("div", { class: "field" }, el("label", { for: "f-track" }, "Track"), inputs.track));
+    } else {
+      numbering = el("input", { type: "checkbox", id: "f-number", class: "check" });
+      form.append(el("div", { class: "field" }, el("label", { for: "f-number" }, "Track"),
+        el("label", {}, numbering, " Number them 1, 2, 3... in the order shown")));
+      form.append(el("p", { class: "note" }, "Fields you fill in are set on every selected song; empty fields keep each song's own value."));
+    }
+    if (anyOgg) form.append(el("p", { class: "note" }, "Ogg files can't be changed yet: their details are kept by the app on the 3DS."));
+    form.append(el("div", { class: "buttons" },
+      el("button", { class: "btn", type: "button", onclick: () => close(null) }, "Cancel"),
+      el("button", { class: "btn primary", type: "submit" }, "Save")));
+    panel.append(form);
+  });
+  if (!result) return;
+  let failed = 0;
+  for (let i = 0; i < paths.length; i++) {
+    const params = { path: paths[i] };
+    for (const [key] of FIELDS) {
+      /* One song: every field as shown (so one can be cleared). Several: only the fields filled in. */
+      if (!many || result[key] !== "") params[key] = result[key];
+    }
+    if (!many) params.track = result.track || "0";
+    else if (result.number) params.track = String(i + 1);
+    try { await api("POST", "tags", params); }
+    catch (err) { failed++; toast(paths[i].split("/").pop() + ": " + err.message, true); }
+    if (many && !failed) toast("Saving details: " + (i + 1) + " of " + paths.length + "...");
+  }
+  if (!failed) toast(many ? "Saved the details of " + paths.length + " songs." : "Saved the song's details.");
+}
+
+/* ---- Playlists ---- */
+let playlist = null; /* the playlist being edited: { file, name, items, dirty } */
+function showTab(which) {
+  $("tab-music").setAttribute("aria-selected", which === "music");
+  $("tab-playlists").setAttribute("aria-selected", which === "playlists");
+  $("tab-lyrics").setAttribute("aria-selected", which === "lyrics");
+  $("browser").classList.toggle("hidden", which !== "music");
+  $("playlists").classList.toggle("hidden", which !== "playlists");
+  $("lyrics-view").classList.toggle("hidden", which !== "lyrics");
+  if (which === "playlists" && !playlist) loadPlaylists();
+  if (which === "lyrics") pollLyrics();
+}
+$("tab-music").addEventListener("click", () => showTab("music"));
+$("tab-playlists").addEventListener("click", () => showTab("playlists"));
+$("tab-lyrics").addEventListener("click", () => showTab("lyrics"));
+
+async function loadPlaylists() {
+  $("pl-list-view").classList.remove("hidden");
+  $("pl-edit-view").classList.add("hidden");
+  const list = $("pl-list");
+  list.replaceChildren();
+  try {
+    const data = await api("GET", "playlists");
+    if (!data.playlists.length) list.append(el("li", { class: "empty" }, icon("i-list"), "No playlists yet. Make one here, or in the app."));
+    for (const pl of data.playlists) {
+      const row = el("li", { class: "row folder", tabindex: "0" }, icon("i-list", "icon"),
+        el("span", { class: "name" }, pl.name), el("span", { class: "meta" }, pl.count + (pl.count === 1 ? " song" : " songs")),
+        el("span", { class: "actions" },
+          el("button", { class: "btn small", type: "button", onclick: (e) => { e.stopPropagation(); renamePlaylist(pl); } },
+            icon("i-pencil"), el("span", { class: "label" }, "Rename")),
+          el("button", { class: "btn small danger", type: "button", onclick: (e) => { e.stopPropagation(); deletePlaylist(pl); } },
+            icon("i-trash"), el("span", { class: "label" }, "Delete"))));
+      row.addEventListener("click", () => openPlaylist(pl.file));
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === row) openPlaylist(pl.file); });
+      list.append(row);
+    }
+  } catch (err) { toast(err.message, true); }
+}
+
+/* The body of a save: one song per line, "/path" in the Music folder, or "raw:" plus a path kept as it was. */
+function itemLines(items) { return items.map((it) => (it.path ? it.path : "raw:" + it.raw)).join("\n"); }
+
+async function savePlaylist(file, name, items) {
+  const query = new URLSearchParams();
+  if (file) query.set("file", file);
+  if (name) query.set("name", name);
+  const res = await fetch("/api/playlist/save?" + query, { method: "POST", body: itemLines(items), credentials: "same-origin" });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { showLogin(); throw new Error("Enter the code again."); }
+  if (!res.ok) throw new Error(data.error || "The playlist couldn't be saved.");
+  return data;
+}
+
+$("pl-new").addEventListener("click", async () => {
+  const name = await ask("New playlist", null, "", "Make playlist");
+  if (!name) return;
+  try {
+    const data = await savePlaylist(null, name, []);
+    toast("Made “" + data.name + "”.");
+    openPlaylist(data.file);
+  } catch (err) { toast(err.message, true); }
+});
+
+async function renamePlaylist(pl) {
+  const name = await ask("Rename playlist", null, pl.name, "Rename");
+  if (!name || name === pl.name) return;
+  try {
+    const data = await api("GET", "playlist", { file: pl.file });
+    await savePlaylist(pl.file, name, data.items);
+    toast("Renamed to “" + name + "”.");
+    loadPlaylists();
+  } catch (err) { toast(err.message, true); }
+}
+
+async function deletePlaylist(pl) {
+  if (!await confirmBox("Delete “" + pl.name + "”?", "The songs stay in the Music folder; only the playlist goes.", "Delete", true)) return;
+  try {
+    await api("POST", "playlist/delete", { file: pl.file });
+    toast("Deleted “" + pl.name + "”.");
+    loadPlaylists();
+  } catch (err) { toast(err.message, true); }
+}
+
+async function openPlaylist(file) {
+  try {
+    const data = await api("GET", "playlist", { file });
+    playlist = { file: data.file, name: data.name, items: data.items, dirty: false };
+    $("pl-list-view").classList.add("hidden");
+    $("pl-edit-view").classList.remove("hidden");
+    renderPlaylist();
+  } catch (err) { toast(err.message, true); }
+}
+
+function setDirty(dirty) {
+  playlist.dirty = dirty;
+  $("pl-save").disabled = !dirty;
+  $("pl-unsaved").classList.toggle("hidden", !dirty);
+}
+
+function moveItem(from, to) {
+  if (to < 0 || to >= playlist.items.length || from === to) return;
+  const [item] = playlist.items.splice(from, 1);
+  playlist.items.splice(to, 0, item);
+  setDirty(true);
+  renderPlaylist();
+}
+
+let dragFrom = -1;
+function renderPlaylist() {
+  $("pl-title").textContent = playlist.name;
+  setDirty(playlist.dirty);
+  const list = $("pl-items");
+  list.replaceChildren();
+  if (!playlist.items.length)
+    list.append(el("li", { class: "empty" }, icon("i-list"), "This playlist is empty. Tick songs in the Music folder tab and choose Add to playlist."));
+  const last = playlist.items.length - 1;
+  playlist.items.forEach((item, i) => {
+    const up = el("button", { class: "btn small", type: "button", title: "Move up", onclick: () => moveItem(i, i - 1) }, icon("i-up"));
+    const down = el("button", { class: "btn small", type: "button", title: "Move down", onclick: () => moveItem(i, i + 1) }, icon("i-down"));
+    up.disabled = i === 0;
+    down.disabled = i === last;
+    const row = el("li", { class: "row" + (item.found ? "" : " missing"), draggable: "true" },
+      el("span", { class: "handle", title: "Drag to move", "aria-hidden": "true" }, "≡"),
+      el("span", { class: "num" }, String(i + 1)),
+      icon(item.found ? "i-note" : "i-warn", "icon"),
+      el("span", { class: "name", title: item.raw }, item.title, item.artist ? el("span", { class: "sub" }, item.artist) : null),
+      item.found ? null : el("span", { class: "meta" }, "Not found"),
+      el("span", { class: "actions" }, up, down,
+        el("button", { class: "btn small danger", type: "button", title: "Remove from the playlist",
+          onclick: () => { playlist.items.splice(i, 1); setDirty(true); renderPlaylist(); } }, icon("i-trash"))));
+    row.addEventListener("dragstart", (e) => {
+      dragFrom = i;
+      row.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", String(i));
+    });
+    row.addEventListener("dragend", () => { row.classList.remove("dragging"); dragFrom = -1; });
+    row.addEventListener("dragover", (e) => {
+      if (dragFrom < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      row.classList.add("drop-before");
+    });
+    row.addEventListener("dragleave", () => row.classList.remove("drop-before"));
+    row.addEventListener("drop", (e) => {
+      if (dragFrom < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const from = dragFrom;
+      moveItem(from, from < i ? i - 1 : i); /* lands just before this row */
+    });
+    list.append(row);
+  });
+}
+
+$("pl-back").addEventListener("click", async () => {
+  if (playlist && playlist.dirty &&
+      !await confirmBox("Leave without saving?", "Your changes to this playlist will be lost.", "Leave", true)) return;
+  playlist = null;
+  loadPlaylists();
+});
+
+$("pl-save").addEventListener("click", async () => {
+  try {
+    const data = await savePlaylist(playlist.file, playlist.name, playlist.items);
+    playlist.file = data.file;
+    setDirty(false);
+    toast("Saved “" + data.name + "”.");
+  } catch (err) { toast(err.message, true); }
+});
+
+$("pl-rename").addEventListener("click", async () => {
+  const name = await ask("Rename playlist", null, playlist.name, "Rename");
+  if (!name || name === playlist.name) return;
+  try {
+    const data = await savePlaylist(playlist.file, name, playlist.items);
+    playlist.file = data.file;
+    playlist.name = data.name;
+    setDirty(false);
+    renderPlaylist();
+    toast("Renamed and saved.");
+  } catch (err) { toast(err.message, true); }
+});
+
+$("pl-sort").addEventListener("change", (e) => {
+  const by = e.target.value;
+  e.target.value = "";
+  if (!by) return;
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const fileName = (it) => it.raw.split("/").pop();
+  const compare = (a, b) => {
+    if (a.found !== b.found) return a.found ? -1 : 1; /* songs not found go last */
+    if (by === "artist") {
+      if (!a.artist !== !b.artist) return a.artist ? -1 : 1;
+      return collator.compare(a.artist, b.artist) || collator.compare(a.title, b.title);
+    }
+    if (by === "file") return collator.compare(fileName(a), fileName(b));
+    return collator.compare(a.title, b.title);
+  };
+  playlist.items.sort(compare);
+  setDirty(true);
+  renderPlaylist();
+});
+
+async function addToPlaylist(paths) {
+  if (!paths.length) return;
+  let lists = [];
+  try { lists = (await api("GET", "playlists")).playlists; } catch (err) { toast(err.message, true); return; }
+  const choice = await dialog((panel, close) => {
+    const picker = el("ul", { class: "list picker" });
+    for (const pl of lists)
+      picker.append(el("li", { class: "row folder", tabindex: "0", onclick: () => close(pl),
+        onkeydown: (e) => { if (e.key === "Enter") close(pl); } },
+        icon("i-list", "icon"), el("span", { class: "name" }, pl.name), el("span", { class: "meta" }, pl.count + " songs")));
+    const name = el("input", { type: "text", placeholder: "New playlist name", "aria-label": "New playlist name" });
+    panel.append(el("h3", {}, "Add " + paths.length + (paths.length === 1 ? " song" : " songs") + " to..."),
+      lists.length ? picker : el("p", {}, "No playlists yet: name a new one."),
+      el("form", { onsubmit: (e) => { e.preventDefault(); if (name.value.trim()) close({ name: name.value.trim() }); } },
+        el("div", { class: "field" }, el("label", {}, "New playlist"), name),
+        el("div", { class: "buttons" },
+          el("button", { class: "btn", type: "button", onclick: () => close(null) }, "Cancel"),
+          el("button", { class: "btn primary", type: "submit" }, "Make and add"))));
+  });
+  if (!choice) return;
+  try {
+    let items = [];
+    if (choice.file) items = (await api("GET", "playlist", { file: choice.file })).items;
+    const have = new Set(items.map((it) => it.path));
+    let added = 0;
+    for (const p of paths) {
+      if (!have.has(p)) {
+        items.push({ path: p, raw: p });
+        added++;
+      }
+    }
+    const data = await savePlaylist(choice.file || null, choice.file ? null : choice.name, items);
+    toast(added ? "Added " + added + (added === 1 ? " song" : " songs") + " to “" + data.name + "”."
+                : "Already in “" + data.name + "”.");
+  } catch (err) { toast(err.message, true); }
+}
+
+$("sel-details").addEventListener("click", () => withSongs(selectedItems(), editDetails));
+$("sel-playlist").addEventListener("click", () => withSongs(selectedItems(), addToPlaylist));
+$("sel-lyrics").addEventListener("click", () => findLyrics(selectedItems().filter((e) => e.kind === "song" || e.kind === "folder").map((e) => e.path), false));
+$("sel-move").addEventListener("click", () => moveItems(selectedItems()));
+$("sel-save").addEventListener("click", () => saveItems(selectedItems()));
+$("sel-delete").addEventListener("click", () => deleteItems(selectedItems()));
+$("sel-clear").addEventListener("click", () => { selected.clear(); updateSelbar(); });
+$("check-all").addEventListener("change", (e) => selectAll(e.target.checked));
+$("filter").addEventListener("input", (e) => { filterText = e.target.value; lastClicked = -1; render(); });
+/* Keys in the folder view: Ctrl/Cmd+A ticks everything shown, Escape clears, Delete deletes what is ticked. */
+document.addEventListener("keydown", (e) => {
+  if (!browsing() || dialogOpen() || $("popup").classList.contains("show")) return;
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== "checkbox";
+  if (typing) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { selectAll(true); e.preventDefault(); }
+  else if (e.key === "Escape" && selected.size) { selected.clear(); updateSelbar(); }
+  else if ((e.key === "Delete" || e.key === "Backspace") && selected.size) { deleteItems(selectedItems()); e.preventDefault(); }
+});
+
+/* ---- Cover art for the shown folder ---- */
+const COVER_MAX = 600; /* pixels; the 3DS shows covers at 128 */
+
+/* Search words from the folder (and its parent, often the artist), without years, formats or disc numbers. */
+function coverQuery(dir) {
+  const parts = dir.split("/").filter(Boolean).slice(-2);
+  return parts.join(" ")
+    .replace(/[\[(][^\])]*(?:\d{4}|flac|mp3|ogg|wav|320|kbps|disc|cd)[^\])]*[\])]/gi, " ")
+    .replace(/\b(?:cd|disc|disk)\s*\d+\b/gi, " ")
+    .replace(/[_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function searchCovers(term) {
+  const found = [];
+  const itunes = fetch("https://itunes.apple.com/search?" + new URLSearchParams({ term, media: "music", entity: "album", limit: "10" }))
+    .then((res) => res.json())
+    .then((data) => {
+      for (const r of data.results || []) {
+        if (!r.artworkUrl100) continue;
+        found.push({ thumb: r.artworkUrl100.replace(/100x100bb/, "200x200bb"), full: r.artworkUrl100.replace(/100x100bb/, "1000x1000bb"),
+                     title: r.collectionName || "", artist: r.artistName || "", source: "iTunes" });
+      }
+    }).catch(() => {});
+  const brainz = fetch("https://musicbrainz.org/ws/2/release-group/?" + new URLSearchParams({ query: term, fmt: "json", limit: "8" }))
+    .then((res) => res.json())
+    .then((data) => {
+      for (const g of data["release-groups"] || []) {
+        const artist = (g["artist-credit"] || []).map((a) => a.name).join(", ");
+        found.push({ thumb: "https://coverartarchive.org/release-group/" + g.id + "/front-250",
+                     full: "https://coverartarchive.org/release-group/" + g.id + "/front-1200",
+                     title: g.title || "", artist, source: "MusicBrainz", maybe: true });
+      }
+    }).catch(() => {});
+  await Promise.all([itunes, brainz]);
+  return found;
+}
+
+/* Any picture the browser can open, shrunk to COVER_MAX and saved as JPEG. */
+async function toCoverJpeg(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error("That file isn't a picture this browser can open."));
+      i.src = url;
+    });
+    const scale = Math.min(1, COVER_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; /* transparent parts become white, as JPEG has no transparency */
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, w, h);
+    return await new Promise((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("The picture couldn't be converted."))), "image/jpeg", 0.88));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function saveCover(dir, blob) {
+  const jpeg = await toCoverJpeg(blob);
+  const exists = entries.some((e) => e.name.toLowerCase() === "cover.jpg");
+  if (exists && !await confirmBox("Replace cover.jpg?", "This folder already has a cover.jpg. Replace it with the new picture?", "Replace", false))
+    return false;
+  const query = new URLSearchParams({ path: dir, name: "cover.jpg" });
+  if (exists) query.set("overwrite", "1");
+  const res = await fetch("/api/upload?" + query, { method: "POST", body: jpeg, credentials: "same-origin" });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { showLogin(); throw new Error("Enter the code again."); }
+  if (!res.ok) throw new Error(data.error || "The picture couldn't be saved.");
+  toast("Saved cover.jpg (" + size(jpeg.size) + "). It shows on the 3DS after you stop the transfer.");
+  open(dir);
+  return true;
+}
+
+function openCoverDialog() {
+  const dir = path;
+  dialog((panel, close) => {
+    panel.classList.add("wide");
+    const input = el("input", { type: "text", value: coverQuery(dir), "aria-label": "Search for" });
+    const results = el("div", { class: "covers", "aria-live": "polite" });
+    const status = el("p", { class: "note" });
+    const busy = (on) => panel.classList.toggle("busy", on);
+
+    async function choose(blobPromise) {
+      busy(true);
+      status.textContent = "Saving the picture...";
+      try {
+        const blob = await blobPromise;
+        if (await saveCover(dir, blob)) close(true);
+        else status.textContent = "";
+      } catch (err) {
+        status.textContent = err.message;
+      } finally {
+        busy(false);
+      }
+    }
+
+    async function run() {
+      const term = input.value.trim();
+      results.replaceChildren();
+      if (!term) return;
+      status.textContent = "Looking for covers...";
+      const found = await searchCovers(term);
+      status.textContent = found.length ? "" : "No covers found. Try other words, or drop a picture below.";
+      for (const c of found) {
+        const img = el("img", { src: c.thumb, alt: "", loading: "lazy" });
+        const card = el("button", { class: "cover", type: "button", title: c.title + (c.artist ? " — " + c.artist : "") },
+          img, el("span", { class: "ct" }, c.title), el("span", { class: "ca" }, c.artist), el("span", { class: "cs" }, c.source));
+        img.addEventListener("error", () => card.remove()); /* MusicBrainz has no picture for some albums */
+        card.addEventListener("click", () => choose(fetch(c.full).then((res) => {
+          if (!res.ok) throw new Error("That picture couldn't be downloaded. Try another one.");
+          return res.blob();
+        })));
+        results.append(card);
+      }
+    }
+
+    const picker = el("input", { type: "file", accept: "image/*", class: "hidden" });
+    picker.addEventListener("change", () => { if (picker.files[0]) choose(Promise.resolve(picker.files[0])); });
+    const drop = el("div", { class: "dropbox", tabindex: "0", role: "button" },
+      "Drop a picture here, or ", el("u", {}, "choose one from your computer"), ".");
+    drop.addEventListener("click", () => picker.click());
+    drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") picker.click(); });
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); e.stopPropagation(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove("over");
+      const file = [...e.dataTransfer.files].find((f) => f.type.startsWith("image/"));
+      if (file) choose(Promise.resolve(file));
+      else status.textContent = "That isn't a picture.";
+    });
+
+    panel.append(
+      el("h3", {}, "Cover art for “" + (dir.split("/").filter(Boolean).pop() || "Music") + "”"),
+      el("form", { class: "search", onsubmit: (e) => { e.preventDefault(); run(); } }, input,
+        el("button", { class: "btn", type: "submit" }, "Search")),
+      results, status, drop, picker,
+      el("p", { class: "note" }, "Suggestions come from iTunes and MusicBrainz (the search words are sent to them). " +
+        "The picture is saved as cover.jpg in this folder, at most " + COVER_MAX + " × " + COVER_MAX + ". " +
+        "Songs with a picture inside them keep showing that one."),
+      el("div", { class: "buttons" }, el("button", { class: "btn", type: "button", onclick: () => close(null) }, "Close")));
+    run();
+  }).then(() => document.getElementById("dialog-panel").classList.remove("wide"));
+}
+$("cover-art").addEventListener("click", openCoverDialog);
+
+/* ---- Uploads ---- */
+const SKIP = /^(\.|desktop\.ini$|thumbs\.db$)/i;
+function addUploads(files) {
+  let added = 0;
+  for (const { file, dir } of files) {
+    if (SKIP.test(file.name)) continue;
+    const li = el("li", {}, el("div", { class: "qname" }, el("span", {}, file.name), el("span", { class: "qstate" }, "Waiting")),
+                  el("div", { class: "bar" }, el("i")));
+    $("queue-list").append(li);
+    queue.push({ file, dir, li });
+    added++;
+  }
+  if (!added) return;
+  replaceAll = null;
+  $("queue").classList.add("show");
+  updateQueueTitle();
+  if (!uploading) runQueue();
+}
+function updateQueueTitle() {
+  const left = queue.length + (uploading ? 1 : 0);
+  $("queue-title").textContent = left ? "Uploading: " + left + " to go" : "Uploads finished";
+}
+async function ensureFolder(dir) {
+  const parts = dir.split("/").filter(Boolean);
+  let at = "/";
+  for (const part of parts) {
+    try { await api("POST", "mkdir", { path: at, name: part }); } catch (e) { /* it may exist already */ }
+    at = join(at, part);
+  }
+}
+function send(item, overwrite) {
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    const query = new URLSearchParams({ path: item.dir, name: item.file.name });
+    if (overwrite) query.set("overwrite", "1");
+    xhr.open("POST", "/api/upload?" + query);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        const pct = Math.round(e.loaded / e.total * 100);
+        item.li.querySelector(".bar i").style.width = pct + "%";
+        item.li.querySelector(".qstate").textContent = pct + "%";
+      }
+    };
+    xhr.onload = () => { let data = {}; try { data = JSON.parse(xhr.responseText); } catch (e) { } resolve({ status: xhr.status, error: data.error }); };
+    xhr.onerror = () => resolve({ status: 0, error: "The connection to the 3DS was lost." });
+    xhr.send(item.file);
+  });
+}
+async function runQueue() {
+  uploading = true;
+  let changedHere = false;
+  while (queue.length) {
+    const item = queue.shift();
+    updateQueueTitle();
+    const state = item.li.querySelector(".qstate");
+    state.textContent = "Starting";
+    if (item.dir !== path) await ensureFolder(item.dir);
+    let result = await send(item, false);
+    if (result.status === 409) {
+      item.li.querySelector(".bar i").style.width = "0";
+      state.textContent = "Already there";
+      let replace = replaceAll;
+      if (replace === null) {
+        const answer = await confirmBox("\"" + item.file.name + "\" is already there",
+          "Replace the file on the SD card with this one?", "Replace", false, { label: "Replace all", value: "all" });
+        if (answer === "all") { replaceAll = true; replace = true; } else replace = answer === true;
+      }
+      result = replace ? await send(item, true) : { status: -1 };
+    }
+    if (result.status === 200) {
+      item.li.className = "done";
+      item.li.querySelector(".bar i").style.width = "100%";
+      state.textContent = "Done";
+      changedHere = true;
+    } else if (result.status === -1) {
+      item.li.className = "skipped";
+      state.textContent = "Skipped";
+    } else {
+      item.li.className = "failed";
+      state.textContent = "Failed";
+      toast(item.file.name + ": " + (result.error || "the upload failed."), true);
+      if (result.status === 0 || result.status === 401) break;
+    }
+  }
+  uploading = false;
+  updateQueueTitle();
+  if (changedHere) open(path);
+}
+$("queue-close").addEventListener("click", () => {
+  $("queue").classList.remove("show");
+  if (!uploading) $("queue-list").replaceChildren();
+});
+
+$("add-files").addEventListener("click", () => $("file-input").click());
+$("add-folder").addEventListener("click", () => $("folder-input").click());
+$("new-folder").addEventListener("click", newFolder);
+$("file-input").addEventListener("change", (e) => {
+  addUploads([...e.target.files].map((file) => ({ file, dir: path })));
+  e.target.value = "";
+});
+$("folder-input").addEventListener("change", (e) => {
+  addUploads([...e.target.files].map((file) => {
+    const parts = file.webkitRelativePath.split("/").slice(0, -1);
+    return { file, dir: parts.reduce((d, p) => join(d, p), path) };
+  }));
+  e.target.value = "";
+});
+
+/* Dragging files or folders onto the page. */
+let dragDepth = 0;
+const browsing = () => !$("browser").classList.contains("hidden");
+const dialogOpen = () => $("dialog").classList.contains("show");
+window.addEventListener("dragenter", (e) => { if (!browsing() || dialogOpen()) return; e.preventDefault(); dragDepth++; document.body.classList.add("dragging"); });
+window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); } });
+window.addEventListener("dragover", (e) => { if (browsing()) e.preventDefault(); });
+window.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove("dragging");
+  if (!browsing() || dialogOpen()) return; /* a window's own drop box handles it */
+  const items = [...(e.dataTransfer.items || [])].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!items.length) { addUploads([...e.dataTransfer.files].map((file) => ({ file, dir: path }))); return; }
+  const found = [];
+  async function walk(entry, dir) {
+    if (entry.isFile) {
+      const file = await new Promise((res, rej) => entry.file(res, rej));
+      found.push({ file, dir });
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const sub = join(dir, entry.name);
+      for (;;) {
+        const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+        if (!batch.length) break;
+        for (const child of batch) await walk(child, sub);
+      }
+    }
+  }
+  for (const entry of items) await walk(entry, path);
+  addUploads(found);
+});
+window.addEventListener("beforeunload", (e) => { if (uploading) { e.preventDefault(); e.returnValue = ""; } });
+
+/* Look like the app: its theme (light or dark) and accent colour. */
+fetch("/api/theme").then((res) => res.json()).then((theme) => {
+  if (!theme || !theme.colors) return;
+  const root = document.documentElement;
+  root.classList.add(theme.dark ? "dark" : "light");
+  for (const [name, value] of Object.entries(theme.colors)) {
+    if (/^--[a-z-]+$/.test(name) && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty(name, value);
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta && theme.colors["--primary"]) meta.content = theme.colors["--primary"];
+}).catch(() => {});
+
+/* Already connected (the page was reloaded)? */
+api("GET", "list", { path: "/" }).then((data) => {
+  signedIn();
+  path = data.path; entries = data.entries; render(); refreshFree();
+}).catch(() => {});
+</script>
+</body>
+</html>

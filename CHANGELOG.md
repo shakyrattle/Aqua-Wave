@@ -1,0 +1,15 @@
+# Changes
+
+What is new in each version. `make release` copies a version's part into its release notes.
+
+## 1.0.0
+
+The first release.
+
+- Plays MP3, FLAC, WAV, Ogg Vorbis, Opus and M4A (AAC) from the SD card, with the lid closed too
+- Library by song, artist, album and folder, with search, playlists, favorites and listening stats
+- Synced lyrics, word by word or line by line, with downloads from LRCLIB
+- 23 visualizers, and themes you can make yourself or add from others
+- Equalizer, sound effects, even volume, a queue and a sleep timer
+- Manage your music from a computer's browser, or send songs to another 3DS
+- Updates itself from these releases
