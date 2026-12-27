@@ -43,13 +43,13 @@ static bool has_controls(PanelKind kind)
 
 static int row_count(PanelKind kind)
 {
-    return kind == PANEL_EFFECTS ? FX_ROWS : (kind == PANEL_EQUALIZER ? EQ_ROWS : (kind == PANEL_STATS || kind == PANEL_UPDATE ? 1 : 0));
+    return kind == PANEL_EFFECTS ? FX_ROWS : (kind == PANEL_EQUALIZER ? EQ_ROWS : (kind == PANEL_STATS ? 2 : (kind == PANEL_UPDATE ? 1 : 0)));
 }
 
 static int col_count(PanelKind kind, int row)
 {
     if (kind == PANEL_STATS)
-        return STATS_TAB_COUNT;
+        return row == 0 ? STATS_TAB_COUNT : 1; /* the tabs, then Full list */
     if (kind == PANEL_UPDATE)
         return 1;
     if (kind == PANEL_EQUALIZER)
@@ -74,7 +74,7 @@ static bool is_slider(PanelKind kind, int row)
 static bool is_choice(PanelKind kind, int row)
 {
     return (kind == PANEL_EFFECTS && (row == FX_ROW_REVERB || row == FX_ROW_ECHO)) ||
-           (kind == PANEL_EQUALIZER && row == EQ_ROW_PRESETS) || kind == PANEL_STATS;
+           (kind == PANEL_EQUALIZER && row == EQ_ROW_PRESETS) || (kind == PANEL_STATS && row == 0);
 }
 
 static UiRect across(float x, float w, float y, float h, int col, int count, float gap)
@@ -87,7 +87,8 @@ static UiRect control_rect(PanelKind kind, int row, int col)
 {
     int cols = col_count(kind, row);
     if (kind == PANEL_STATS)
-        return across(LEFT, WIDE, 80.0f, 25.0f, col, cols, 0.0f);
+        return row == 0 ? across(LEFT, WIDE, 80.0f, 25.0f, col, cols, 0.0f)
+                        : (UiRect){ LEFT + WIDE - 104.0f, 208.0f, 104.0f, 23.0f };
     if (kind == PANEL_UPDATE)
         return (UiRect){ 80.0f, 192.0f, 160.0f, 32.0f };
     if (kind == PANEL_EQUALIZER) {
@@ -234,6 +235,8 @@ static void press(App *app, int row, int col, bool tapped)
     Panels *p = &app->panel;
     if (p->open == PANEL_UPDATE) {
         press_update(app);
+    } else if (p->open == PANEL_STATS && row == 1) {
+        app_open_most_played(app);
     } else if (is_choice(p->open, row)) {
         choose(app, row, tapped ? col : (chosen(app, p->open, row) + 1) % col_count(p->open, row));
     } else if (is_slider(p->open, row)) {
@@ -425,6 +428,8 @@ void panel_keys(App *app, const AppInput *in)
             show_tab(app, (StatsTab)((p->tab + dx + STATS_TAB_COUNT) % STATS_TAB_COUNT));
         if ((in->down & KEY_A) && p->list.selected >= 0 && p->list.selected < p->top_count[p->tab])
             app_play_top(app, p->tab, p->top[p->tab][p->list.selected].group);
+        if (in->down & KEY_Y)
+            app_open_most_played(app);
         return;
     }
     if (dy && p->touch_row < 0) {
@@ -682,6 +687,9 @@ static void draw_stats(const App *app)
                         r.w - 4.0f);
     }
     draw_choices(app, PANEL_STATS, 0, k_tabs);
+    /* The playlist as a list, where each song has its options and several can be chosen. */
+    draw_button(app, PANEL_STATS, 1, 0, "Full list (Y)", false);
+    ui_text("A plays, Left/Right changes list", LEFT, 212.0f, TEXT_TINY, COL_TEXT_MUTED, UI_ALIGN_LEFT, WIDE - 112.0f);
 
     int count = p->top_count[p->tab];
     if (count == 0) {
@@ -740,8 +748,6 @@ static void draw_stats(const App *app)
         ui_round_rect(LEFT + WIDE - 4.0f, LIST_TOP + (LIST_VIEW - h) * fminf(1.0f, p->list.scroll / most_scroll), 4.0f, h,
                       2.0f, COL_PRIMARY);
     }
-    ui_text("A plays it. Left/Right for songs, artists or albums", BOTTOM_W * 0.5f, 212.0f, TEXT_TINY, COL_TEXT_MUTED,
-            UI_ALIGN_CENTER, WIDE);
 }
 
 static void draw_fact(int *row, const char *label, const char *value)
@@ -931,7 +937,7 @@ void panel_draw(const App *app)
     const char *title = p->shown == PANEL_EFFECTS ? "Effects"
                       : p->shown == PANEL_EQUALIZER ? "Equalizer"
                       : p->shown == PANEL_UPDATE ? "Update"
-                      : p->shown == PANEL_STATS ? "Your music" : "Song details";
+                      : p->shown == PANEL_STATS ? "Most played" : "Song details";
     if (p->shown == PANEL_DETAILS) {
         int track = library_find(&app->library, p->path);
         if (track >= 0)

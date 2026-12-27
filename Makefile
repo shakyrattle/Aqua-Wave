@@ -20,7 +20,7 @@ BUILD           := build
 SOURCES         := source
 
 # The app's version, as its GitHub release is tagged (v1.0.0): raise it for every release (docs/BUILDING.md).
-VERSION         := 1.0.0
+VERSION         := 1.1.0
 
 APP_TITLE       := Aqua Wave
 APP_DESCRIPTION := Music player for the SD card's Music folder

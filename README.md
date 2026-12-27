@@ -8,6 +8,41 @@
 
 Aqua Wave plays the music on your SD card and is built around what makes the 3DS special: two screens, real buttons and a touchscreen. It aims to feel like it belongs on the console: playful and full of personality, but always easy to use.
 
+## Getting started
+
+You need a 3DS with custom firmware. If yours isn't set up yet, follow [3ds.hacks.guide](https://3ds.hacks.guide).
+
+### Install from the 3DS
+
+<img src="docs/install-qr.png" alt="QR code that installs the latest version of Aqua Wave" width="235" align="right">
+
+Scan this code with [3dsDL](https://github.com/ankushKun/3dsDL), and nothing has to be copied from a computer:
+
+1. Connect the 3DS to Wi-Fi and open 3dsDL.
+2. Choose **Scan QR Code** and point the camera at this code.
+3. Press **Download**, then choose to install it.
+
+FBI works too: **Remote Install**, then **Scan QR Code**.
+
+It always installs the [latest release](https://github.com/shakyrattle/Aqua-Wave/releases/latest), as an app on the Home Menu.
+
+<br clear="right">
+
+### Or copy it to the SD card
+
+Download one of the two versions from the [latest release](https://github.com/shakyrattle/Aqua-Wave/releases/latest):
+
+- **Home Menu:** put `aqua-wave.cia` anywhere on the SD card and install it with a title installer such as FBI.
+- **Homebrew Launcher:** copy `aqua-wave.3dsx` into the `3ds` folder.
+
+### Then
+
+Put your songs in a folder called `Music` at the top of the SD card, and start Aqua Wave.
+
+If the app says "No sound", the console's DSP firmware hasn't been dumped yet. [Building and Testing](docs/BUILDING.md) explains how.
+
+Later versions install from the app itself: Settings > Help & about > Update. It looks for one once a day, says when there is one and only installs it when you choose to. "Check daily" turns that off.
+
 ## Features
 
 **Listening**
@@ -39,39 +74,6 @@ Aqua Wave plays the music on your SD card and is built around what makes the 3DS
 - Updates itself from this page's releases, over Wi-Fi
 
 The [checklist](docs/CHECKLIST.md) shows which of these are confirmed on a real console and which still need testing.
-
-## Getting started
-
-You need a 3DS with custom firmware. If yours isn't set up yet, follow [3ds.hacks.guide](https://3ds.hacks.guide).
-
-### Install from the 3DS
-
-<img src="docs/install-qr.png" alt="QR code that installs the latest version of Aqua Wave" width="235" align="right">
-
-With a title installer such as FBI, nothing has to be copied from a computer:
-
-1. Connect the 3DS to Wi-Fi and open FBI.
-2. Choose **Remote Install**, then **Scan QR Code**.
-3. Point the outer cameras at this code and confirm.
-
-It always installs the [latest release](https://github.com/shakyrattle/Aqua-Wave/releases/latest), as an app on the Home Menu.
-
-<br clear="right">
-
-### Or copy it to the SD card
-
-Download one of the two versions from the [latest release](https://github.com/shakyrattle/Aqua-Wave/releases/latest):
-
-- **Home Menu:** put `aqua-wave.cia` anywhere on the SD card and install it with FBI.
-- **Homebrew Launcher:** copy `aqua-wave.3dsx` into the `3ds` folder.
-
-### Then
-
-Put your songs in a folder called `Music` at the top of the SD card, and start Aqua Wave.
-
-If the app says "No sound", the console's DSP firmware hasn't been dumped yet. [Building and Testing](docs/BUILDING.md) explains how.
-
-Later versions install from the app itself: Settings > Help & about > Update. It looks for one once a day, says when there is one and only installs it when you choose to. "Check daily" turns that off.
 
 ## Controls
 

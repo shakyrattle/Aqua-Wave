@@ -142,9 +142,7 @@ The app starts on the console when the transfer finishes. Press START in the app
 
 Built and unit-tested on the computer, not yet tried on a 3DS:
 
-- **Themes:** copy `themes/fireflies` (and any others) to `/3ds/aqua-wave/themes/` on the SD card and start the app. Under Visualizer they come just before Simple. Look at each in light and dark, with and without lyrics, and with Smooth edges on (L+R+SELECT shows the frame time). Restart: the chosen one is still there. Rename its folder and restart: Lyrics is shown.
-- **Install by QR code:** once the repository is public with a release, FBI > Remote Install > Scan QR Code on the README's code, and on the one in the release notes. Try it from a computer's screen and from a phone's.
-- **Update from GitHub:** once there is a release, Settings > Help & about > Update should say this is the newest version. After the next one it should offer it, download, install and start again. Also with Wi-Fi off, and B during the download. A day after the last check, a message says when a new version is out.
+- **Update from GitHub:** with 1.0.0 on the 3DS and 1.1.0 out, Settings > Help & about > Update should offer it, download, install and start again. Also with Wi-Fi off, and B during the download. A day after the last check, a message says when a new version is out.
 - **Update from the computer:** put this build on the 3DS the usual way once, then try Option B above after any change: it should find the Mac, install and start again by itself (if the Homebrew Launcher opens instead, note it and start the app from there). Also try B during the download, and Update with `make update` not running.
 - **HOME and START (fixes, first to check):** press HOME while music plays, and while it is paused: the HOME Menu opens, and Aqua Wave comes back where it was (the 3DS pauses an app's sound there). Close it from the HOME Menu, and open it again. Do the same in the `.3dsx` version, which used those services the same way. START no longer closes the Home Menu version. Also check the battery percentage, Dim screens, Idle screen off and the lid, whose services are now opened only while used.
 - **Home Menu version:** the title is now "Aqua Wave" with a new icon in the banner's style (the Home Menu remembers names and icons by version, so this build has a new one; check that both show after an update). Install `aqua-wave.cia` once (Option C). Check the icon, the banner and its sound, that music plays, the C-Stick and ZL/ZR, the battery percentage, Dim screens, the computer page, an online lyrics search, sending to another 3DS, the lid and HOME while playing, and updating it with Option B.
@@ -152,12 +150,14 @@ Built and unit-tested on the computer, not yet tried on a 3DS:
 - **Start:** the splash shows at once and moves smoothly, then fades into Home with the songs already there and the last song paused at its place. Add or delete a song on the computer: the list changes a moment after the start.
 - **Effects** (Now Playing's top row): try each one alone, then several together, with headphones for Blurry and Around you. Listen for crackling, most of all with reverb, a heavy visualizer and 200% speed. Change songs and seek with an effect on.
 - **Equalizer > My own:** move the bands while music plays (the change comes within a moment), restart the app and check they were kept.
-- **Stats:** play a few songs, then open Stats on Home: the time grows only while music plays, and A plays a top song, artist or album.
+- **Most played and Stats:** Home has one card for both, over five wider tiles. Full list (Y) opens the songs as a list, and B from it goes back to Home; holding A on the card still gives Play all and the rest.
+- **Stats:** play a few songs, then open Most played on Home: the time grows only while music plays, and A plays a top song, artist or album.
 - **Song details:** hold A on a song > Song details, in a list and in Up Next; compare a few files' bitrate and length with a computer.
 - **Now Playing's top row** has five buttons now: check that their labels fit and are easy to tap.
 
 ### Confirmed in the last test
 
+- Version 1.0.0: installing it with the QR code in FBI, Update finding the newest version, and themes from the SD card.
 - Everything built before this round, the points still listed as open further down included.
 
 ### Confirmed in the round before

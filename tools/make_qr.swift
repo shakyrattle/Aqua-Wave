@@ -1,4 +1,5 @@
-// Draws the QR code that installs the newest release from the 3DS itself (FBI > Remote Install > Scan QR Code):
+// Draws the QR code that installs the newest release from the 3DS itself (3dsDL > Scan QR Code, or FBI > Remote
+// Install > Scan QR Code):
 //
 //   swift tools/make_qr.swift docs/install-qr.png
 //

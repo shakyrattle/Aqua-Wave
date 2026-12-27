@@ -50,7 +50,7 @@ def write_licenses():
 REPOSITORY = "https://github.com/shakyrattle/Aqua-Wave"
 INSTALL = """## Install
 
-**From the 3DS:** open FBI, choose **Remote Install**, then **Scan QR Code**, and scan this. It always installs the latest version, on the Home Menu.
+**From the 3DS:** scan this with [3dsDL](https://github.com/ankushKun/3dsDL): **Scan QR Code**, **Download**, then install it. Or with FBI: **Remote Install**, then **Scan QR Code**. It always installs the latest version, on the Home Menu.
 
 <img src="https://raw.githubusercontent.com/shakyrattle/Aqua-Wave/main/docs/install-qr.png" alt="QR code that installs the latest version of Aqua Wave" width="235">
 

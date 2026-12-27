@@ -250,14 +250,13 @@ typedef enum {
 /* Rows of the Home view. */
 typedef enum {
     HOME_RECENT,        /* the big cards: the automatic playlists */
-    HOME_MOST_PLAYED,
+    HOME_MOST_PLAYED,   /* opens the Most played window, with the listening stats */
     HOME_FAVORITES,
     HOME_SONGS,         /* the small cards: the library */
     HOME_ARTISTS,
     HOME_ALBUMS,
     HOME_PLAYLISTS,
     HOME_FOLDERS,
-    HOME_STATS,         /* opens the Stats window */
     HOME_COUNT
 } HomeRow;
 
@@ -294,8 +293,7 @@ typedef enum {
     ROW_ICON_SEARCH,
     ROW_ICON_RECENT,    /* a clock */
     ROW_ICON_MOST,      /* rising bars */
-    ROW_ICON_FAVORITE,  /* a heart */
-    ROW_ICON_STATS      /* a crown */
+    ROW_ICON_FAVORITE   /* a heart */
 } RowIcon;
 
 /* One row of the current list, ready to draw. */
@@ -991,7 +989,7 @@ const char *app_share_error(const App *app);
 UiRect app_share_row_rect(int index);
 /* The two ways to connect (SHARE_VIEW_CHOOSE): 0 local wireless, 1 Wi-Fi. */
 UiRect app_share_choice_rect(int index);
-/* Home's cards: three big ones (the automatic playlists) over six small ones (the library, and Stats). */
+/* Home's cards: three big ones (the automatic playlists) over five small ones (the library). */
 UiRect app_home_card_rect(int card);
 bool app_home_cover_ready(const App *app, int list, int place);
 /* The height of library rows: Compact or Spaced (Settings > List rows). */
@@ -1008,6 +1006,7 @@ void app_effects_changed(App *app);
 void app_equalizer_changed(App *app);
 void app_count_listening(App *app); /* adds the time so far to the play counts */
 void app_play_top(App *app, int tab, int index); /* plays a song, or an artist's or album's songs, from Stats */
+void app_open_most_played(App *app); /* the automatic playlist as a list, from Stats */
 void app_toggle_play(App *app);
 void app_skip(App *app, int direction);
 void app_cancel_touch(App *app);

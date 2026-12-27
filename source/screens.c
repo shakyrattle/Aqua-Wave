@@ -909,8 +909,6 @@ static void draw_row(const App *app, int index, float y)
     case ROW_ICON_SEARCH:
         ui_icon_search(19.0f, cy, 15.0f, COL_PRIMARY_INK, background);
         break;
-    case ROW_ICON_STATS: /* only on Home */
-        break;
     case ROW_ICON_RECENT:
         ui_icon_clock(19.0f, cy, 14.0f, COL_ICON, background);
         break;
@@ -1102,14 +1100,6 @@ static void draw_home_icon(RowIcon icon, float cx, float cy, float s, uint32_t i
     case ROW_ICON_ALBUM:    ui_icon_disc(cx, cy, s, ink, background); break;
     case ROW_ICON_PLAYLIST: ui_icon_list(cx, cy, s * 0.92f, ink); break;
     case ROW_ICON_FOLDER:   ui_icon_folder(cx, cy, s * 0.92f); break;
-    case ROW_ICON_STATS: { /* a crown */
-        float w = s * 0.46f, low = cy + s * 0.34f, high = cy - s * 0.3f, mid = cy + s * 0.12f;
-        ui_triangle(cx - w, low, cx - w, high, cx, low, ink);
-        ui_triangle(cx + w, low, cx, low, cx + w, high, ink);
-        ui_triangle(cx - w * 0.75f, low, cx, high - s * 0.08f, cx + w * 0.75f, low, ink);
-        ui_rect(cx - w, mid + s * 0.12f, w * 2.0f, s * 0.12f, ink);
-        break;
-    }
     default:                break;
     }
 }
@@ -1154,9 +1144,9 @@ static void draw_home_big(const App *app, int card, UiRect r, bool pressed)
         if (n == 0)
             snprintf(line, sizeof line, "Nothing yet");
         else
-            snprintf(line, sizeof line, n == 1 ? "1 song" : "%d songs", n);
+            snprintf(line, sizeof line, "%d song%s%s", n, n == 1 ? "" : "s", card == HOME_MOST_PLAYED ? " + stats" : "");
     }
-    ui_text_vcenter(line, r.x + 7.0f, y + r.h - 22.0f, 14.0f, TEXT_TINY, ui_with_alpha(COL_WHITE, 0xE8),
+    ui_text_vcenter(line, r.x + 7.0f, y + r.h - 22.0f, 14.0f, fit_scale(line, TEXT_TINY, max_w), ui_with_alpha(COL_WHITE, 0xE8),
                     UI_ALIGN_LEFT, max_w);
     if (pressed)
         ui_round_rect(r.x, y, r.w, r.h, 12.0f, ui_with_alpha(COL_INK_DARK, 0x30));

@@ -2,6 +2,11 @@
 
 What is new in each version. `make release` copies a version's part into its release notes.
 
+## 1.1.0
+
+- Home: Most played and Stats are now one card. It opens your listening time and your top songs, artists and albums; **Full list** (or Y) shows the songs as a list, with their usual options.
+- Home: the tiles for Songs, Artists, Albums, Playlists and Folders are wider and easier to tap.
+
 ## 1.0.0
 
 The first release.

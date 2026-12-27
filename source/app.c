@@ -836,7 +836,7 @@ UiRect app_home_card_rect(int card)
         const float w = (BOTTOM_W - 16.0f - 2.0f * 6.0f) / 3.0f;
         return (UiRect){ 8.0f + (float)(card - HOME_RECENT) * (w + 6.0f), LIST_Y + 6.0f, w, 88.0f };
     }
-    const float w = (BOTTOM_W - 16.0f - 5.0f * 5.0f) / 6.0f;
+    const float w = (BOTTOM_W - 16.0f - 4.0f * 5.0f) / 5.0f;
     return (UiRect){ 8.0f + (float)(card - HOME_SONGS) * (w + 5.0f), LIST_Y + 100.0f, w, 63.0f };
 }
 
@@ -927,16 +927,16 @@ static void search_row(const App *app, int index, ListRow *row)
 static void home_row(const App *app, int index, ListRow *row)
 {
     static const char *const titles[HOME_COUNT] = { "Recently added", "Most played", "Favorites", "Songs",
-                                                    "Artists", "Albums", "Playlists", "Folders", "Stats" };
+                                                    "Artists", "Albums", "Playlists", "Folders" };
     static const RowIcon icons[HOME_COUNT] = { ROW_ICON_RECENT, ROW_ICON_MOST, ROW_ICON_FAVORITE, ROW_ICON_SONG,
                                                ROW_ICON_ARTIST, ROW_ICON_ALBUM, ROW_ICON_PLAYLIST,
-                                               ROW_ICON_FOLDER, ROW_ICON_STATS };
+                                               ROW_ICON_FOLDER };
     const Library *lib = &app->library;
 
     row->icon = icons[index];
     row->chevron = true;
     copy_text(row->title, sizeof row->title, titles[index]);
-    if (index == HOME_FOLDERS || index == HOME_STATS)
+    if (index == HOME_FOLDERS)
         return;
     if (index == HOME_PLAYLISTS) {
         snprintf(row->detail, sizeof row->detail, "%d", app->playlists.count);
@@ -5699,9 +5699,9 @@ static void activate_row(App *app, int index)
     switch (app_view(app)) {
     case VIEW_HOME: {
         static const ViewKind targets[HOME_COUNT] = { VIEW_AUTO, VIEW_AUTO, VIEW_AUTO, VIEW_SONGS, VIEW_ARTISTS,
-                                                      VIEW_ALBUMS, VIEW_PLAYLISTS, VIEW_FOLDERS, VIEW_HOME };
+                                                      VIEW_ALBUMS, VIEW_PLAYLISTS, VIEW_FOLDERS };
         int k = home_auto(app, index);
-        if (index == HOME_STATS) {
+        if (index == HOME_MOST_PLAYED) {
             panel_open(app, PANEL_STATS);
         } else if (k >= 0) {
             refresh_auto(app);
@@ -5775,7 +5775,7 @@ static void home_move(App *app, int dx, int dy)
     } else if ((dy > 0 && big) || (dy < 0 && !big)) {
         UiRect a = app_home_card_rect(from);
         float best = 1e9f;
-        for (int c = big ? HOME_SONGS : HOME_RECENT; c <= (big ? HOME_STATS : HOME_FAVORITES); c++) {
+        for (int c = big ? HOME_SONGS : HOME_RECENT; c <= (big ? HOME_FOLDERS : HOME_FAVORITES); c++) {
             UiRect b = app_home_card_rect(c);
             float d = fabsf((b.x + b.w * 0.5f) - (a.x + a.w * 0.5f));
             if (d < best) {
@@ -6889,6 +6889,15 @@ void app_play_top(App *app, int tab, int index)
         const LibraryGroup *g = &lib->albums[index];
         play_library_list(app, PLAY_CONTEXT_ALBUM, g->name, g->name, g->tracks, g->count, 0);
     }
+}
+
+void app_open_most_played(App *app)
+{
+    panel_close(app);
+    if (app_view(app) != VIEW_HOME)
+        return;
+    refresh_auto(app);
+    push_view(app, VIEW_AUTO, AUTO_MOST_PLAYED, k_auto_keys[AUTO_MOST_PLAYED]);
 }
 
 static ButtonId button_at(const App *app, float x, float y)
