@@ -88,7 +88,7 @@ Later versions install from the app itself: Settings > Help & about > Update. It
 - Send songs, albums and playlists to another 3DS
 - Updates itself from this page's releases, over Wi-Fi
 
-The [checklist](docs/CHECKLIST.md) shows which of these are confirmed on a real console and which still need testing.
+The [checklist](docs/CHECKLIST.md) shows what is confirmed on a real console and what is still open.
 
 ### A few of the visualizers
 

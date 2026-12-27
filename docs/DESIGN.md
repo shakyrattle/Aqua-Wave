@@ -70,7 +70,7 @@ Visualizers can be playful and reactive, but should remain behind the listening 
 
 ## Current implementation (first pass)
 
-The Step 0 build applies this guide as follows. Values live in `source/theme.c` and still need checking on both real screens.
+The app applies this guide as follows. Values live in `source/theme.c`.
 
 - **Palette (default, Light + Aqua):** pale aqua-to-white backgrounds; white glass panels with a light blue edge and soft shadow; aqua primary (`#1793C9`, lighter `#5CCBF2` at the top of gradients); coral highlight (`#FF7E4F`) for the selected row, the playing state and track-change glow; dark slate text (`#142A38`) with a muted blue-grey for secondary text. Warnings use amber with a triangle icon, errors red with a round "!" icon.
 - **Themes and accents:** the listener can choose Light or Dark and one of eight accents (Aqua, Indigo, Grape, Berry, Cherry, Sunset, Lime, Silver). Each accent defines light, base and dark shades of the identity colour plus a contrasting highlight (coral for Aqua, Lime and Silver; orange for Indigo and Grape; teal for Berry; sky blue for Cherry and Sunset). Backgrounds, panel edges, chips and dividers are tinted from the accent so the whole interface follows it. Dark uses deep blue-grey surfaces with light text; the header, buttons and highlight keep their colour. Unit tests check text and icon contrast for every theme and accent combination (4.5:1 for text, 3:1 for white on the accent and for icons).

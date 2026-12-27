@@ -2,7 +2,7 @@
 
 ## Project status
 
-The app is written in C under `source/`. Step 0 is done and everything in the checklist so far is confirmed working; the checklist records what is implemented and confirmed. Treat the README and documents under `docs/` as the product brief, and [docs/CHECKLIST.md](docs/CHECKLIST.md) as the record of what is implemented and verified. Do not invent source code, APIs, tooling, or successful test results.
+The app is written in C under `source/`. Keep the checklist short: one plain line per feature, grouped by topic, ticked only once the developer confirms it on a real 3DS. Treat the README and documents under `docs/` as the product brief, and [docs/CHECKLIST.md](docs/CHECKLIST.md) as the record of what is implemented and verified. Do not invent source code, APIs, tooling, or successful test results.
 
 ## Build and test
 
@@ -33,7 +33,7 @@ The app is written in C under `source/`. Step 0 is done and everything in the ch
 - [README.md](README.md) describes the project and planned features.
 - [docs/DESIGN.md](docs/DESIGN.md) defines the visual identity and design principles.
 - [docs/UI-UX.md](docs/UI-UX.md) defines interaction and usability expectations.
-- [docs/CHECKLIST.md](docs/CHECKLIST.md) tracks planned implementation work.
+- [docs/CHECKLIST.md](docs/CHECKLIST.md) lists the features, what is confirmed on a 3DS and what is still open.
 
 Keep these documents consistent when making product or design changes. If a requested behavior is not specified, choose a simple, user-friendly approach only when it is safe to do so; otherwise ask before establishing a lasting product decision. Keep planned features clearly distinguished from implemented behavior.
 

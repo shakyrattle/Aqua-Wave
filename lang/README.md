@@ -1,6 +1,6 @@
 # Aqua Wave in other languages
 
-English is in the app's code. Each file here is one other language, built into the app: `fr` French, `es` Spanish, `de` German, `it` Italian, `ja` Japanese. They were written with the help of AI and haven't all been read by native speakers yet: corrections are very welcome, as an issue or a pull request.
+English is in the app's code. Each file here is one other language, built into the app: `fr` French, `es` Spanish, `de` German, `it` Italian, `ja` Japanese. They were written with the help of AI. A native speaker has confirmed the French; the others haven't been read by one yet, so corrections are very welcome, as an issue or a pull request.
 
 ## How a file works
 
